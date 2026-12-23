@@ -1,9 +1,9 @@
-const W={rsvpTo:'917587030760',music:'music.mp3',start:'2027-01-31T17:00:00+05:30',mapMain:'Malik Mangalam Dadar Khurd Road Korba',mapAas:'Aas Mangalam Dadar Khurd Korba',
+const W={music:'music.mp3',start:'2027-01-31T17:00:00+05:30',mapMain:'Malik Mangalam Dadar Khurd Road Korba',mapAas:'Aas Mangalam Dadar Khurd Korba',
  events:[{name:'Mandap & Chulmati Ceremony',start:'2027-01-30T11:00:00+05:30',hrs:4,where:'Malik Mangalam, Dadar Khurd Road, Korba'},{name:'Sangeet & Mehendi',start:'2027-01-30T16:00:00+05:30',hrs:5,where:'Malik Mangalam, Dadar Khurd Road, Korba'},{name:'Mayan & Haridralepan (Haldi)',start:'2027-01-31',allDay:true,where:'Malik Mangalam, Dadar Khurd Road, Korba'},{name:'Baraat & Wedding Ceremony',start:'2027-01-31T17:00:00+05:30',hrs:6,where:'Baraat from Malik Mangalam to Aas Mangalam, Dadar Khurd, Korba'},{name:'Reception',start:'2027-02-01T19:30:00+05:30',hrs:4,where:'Malik Mangalam, Dadar Khurd Road, Korba'}]};
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,60);
 document.querySelectorAll('[data-paint]').forEach(e=>{const p=Paint.mount(e,e.dataset.paint);e.paint=p;p.live=e.dataset.paint==='cover'});
 (function loop(n){Paint.draw(n/1000);requestAnimationFrame(loop)})(0);
-if(to){$('dear').textContent=`Dear ${to}`;$('rName').value=to}
+if(to){$('dear').textContent=`Dear ${to}`}
 /* reveal once, animate only what is on screen */
 function watch(){document.querySelectorAll('[data-see]').forEach(el=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){el.classList.add('in');o.disconnect()}}),{threshold:+el.dataset.see});o.observe(el)});
  const live=new IntersectionObserver(es=>es.forEach(e=>{e.target.querySelector('.art').paint.live=e.isIntersecting}));document.querySelectorAll('.world').forEach(w=>live.observe(w))}
@@ -14,11 +14,6 @@ function ics(list){const z=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''),L=['BE
  L.push('END:VCALENDAR');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download='avinash-weds-divya.ics';a.click()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(b)ics([W.events[+b.dataset.cal]])});$('calAll').onclick=()=>ics(W.events);
 const map=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s);$('mapMain').href=map(W.mapMain);$('mapAas').href=map(W.mapAas);
-/* rsvp */
-$('rEvents').innerHTML=W.events.map((e,i)=>`<label><input type="checkbox" checked value="${i}">${e.name}</label>`).join('');
-function rsvp(){const ev=[...document.querySelectorAll('#rEvents input:checked')].map(c=>'- '+W.events[+c.value].name),m=$('rMsg').value.trim();
- $('rSend').href=`https://wa.me/${W.rsvpTo}?text=`+encodeURIComponent(`Jai Satnam 🙏\nRSVP for Avinash weds Divya\n\nName: ${$('rName').value.trim()||'-'}\nGuests: ${$('rCount').value}\nJoining for:\n${ev.join('\n')||'-'}${m?`\n\nMessage: ${m}`:''}`)}
-['input','change'].forEach(t=>document.querySelector('.form').addEventListener(t,rsvp));rsvp();
 /* countdown */
 (function tick(){const ms=new Date(W.start)-Date.now();if(ms<=0){$('cLabel').textContent='The celebrations have begun';$('nums').hidden=true;return}const s=Math.floor(ms/1000);$('cd-d').textContent=Math.floor(s/86400);$('cd-h').textContent=Math.floor(s%86400/3600);$('cd-m').textContent=Math.floor(s%3600/60);$('cd-s').textContent=s%60;setTimeout(tick,1000)})();
 /* music */
