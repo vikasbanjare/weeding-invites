@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:B;src:url(bellefair-latin-400-normal.woff2)}@font-face{font-family:G;src:url(eb-garamond-latin-500-normal.woff2)}@font-face{font-family:A;src:url(amita-devanagari-400-normal.woff2)}@font-face{font-family:P;src:url(pinyon-script-latin-400-normal.woff2)}
+body{margin:0;width:1400px;height:2000px;position:relative;background:var(--bg);color:var(--ink);text-align:center;font-family:B}svg{position:absolute;inset:0}.t{position:absolute;left:0;right:0}
+.foil{color:var(--foil)}.ink{color:var(--ink)}
+body.colour{--bg:#4a0f1f;--ink:#f3e6cf;--foil:#d2a552;--arch:#5f1629;--arch2:#6d1c30}body.foilm{--bg:#000;--ink:#000;--foil:#fff;--arch:#000;--arch2:#000}body.height{--bg:#808080;--ink:#a2a2a2;--foil:#d8d8d8;--arch:#989898;--arch2:#a4a4a4}
+</style><body><svg id=s width=1400 height=2000 viewBox="0 0 1400 2000"></svg>
+<div class="t foil" style="top:352px;font:58px A">॥ जय सतनाम ॥</div>
+<div class="t ink" style="top:470px;font:50px/1.3 G">With the blessings of<br>Guru Ghasidas Baba Ji</div>
+<div class="t foil" style="top:622px;font:224px/1 P">Avinash</div><div class="t foil" style="top:836px;font:64px/1 B">weds</div><div class="t foil" style="top:890px;font:224px/1 P">Divya</div>
+<div class="t ink" style="top:1216px;font:84px/1 B">31 January 2027</div><div class="t ink" style="top:1316px;font:50px/1.3 G">Baraat and wedding, 5 pm onwards</div>
+<div class="t ink" style="top:1384px;font:62px/1.2 B">Aas Mangalam, Korba</div>
+<script>
+const NS=(x,y,r)=>`${x},${y}`;let h='';const F='var(--foil)';
+const arch=(w,hs,ha,o,lobes=9)=>{let p=[];for(let i=0;i<=lobes*24;i++){const u=i/(lobes*24),a=Math.PI*(1-u),d=26*(Math.pow(Math.abs(Math.sin(Math.PI*u*lobes)),.75)-.35);p.push([700+(w/2+o)*Math.cos(a)*(1-.06*Math.sin(a))+Math.cos(a)*d,hs-(ha+o)*Math.pow(Math.sin(a),.92)*(1+.1*Math.pow(1-Math.abs(Math.cos(a)),4))-Math.sin(a)*d])}return p};
+const P=(p,b)=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+(b?`L${p[p.length-1][0].toFixed(1)} ${b}L${p[0][0].toFixed(1)} ${b}Z`:'');
+const A=arch(1060,640,410,0);h+=`<path fill="var(--arch)" fill-rule="evenodd" d="M60 60H1340V1940H60Z ${P(A,1530)}"/>`;
+for(const [i,w] of [[0,7],[20,2.5]])h+=`<rect x="${60+i}" y="${60+i}" width="${1280-2*i}" height="${1880-2*i}" fill="none" stroke="${F}" stroke-width="${w}"/>`;
+h+=`<path fill="none" stroke="${F}" stroke-width="7" d="${P(arch(1060,640,410,0),1530)}"/><path fill="none" stroke="${F}" stroke-width="2.5" d="${P(arch(1060,640,410,18),1548)}"/>`;
+// lotus flowers in the spandrels
+const lotus=(x,y,s)=>{let g='';for(const [n,r,w] of [[12,1,.2],[8,.66,.2]])for(let i=0;i<n;i++){const a=i/n*360+(n==8?11:0);g+=`<path transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0C${-100*w} ${-40*r} ${-90*w} ${-75*r} 0 ${-100*r}C${90*w} ${-75*r} ${100*w} ${-40*r} 0 0Z" fill="var(--arch2)" stroke="${F}" stroke-width="${3.4/s}"/>`}return g+`<circle cx="${x}" cy="${y}" r="${13*s}" fill="${F}"/>`};
+for(const q of[-1,1]){h+=lotus(700+q*478,232,1.05)+lotus(700+q*318,152,.5)+lotus(700+q*548,404,.5);for(let i=0;i<5;i++)h+=`<circle cx="${700+q*(120+i*34)}" cy="${128}" r="${5}" fill="${F}"/>`}
+// the mahal along the foot, with the Jaitkham at its heart
+const y0=1846,dome=(x,y,s)=>`<path d="M${x-40*s} ${y}c${-10*s} ${-34*s} ${14*s} ${-58*s} ${40*s} ${-74*s}c${26*s} ${16*s} ${50*s} ${40*s} ${40*s} ${74*s}z" fill="${F}"/><path d="M${x} ${y-70*s}v${-34*s}" stroke="${F}" stroke-width="${5*s}"/><circle cx="${x}" cy="${y-84*s}" r="${6*s}" fill="${F}"/>`,rect=(x,y,w,h_,f=F)=>`<rect x="${x}" y="${y}" width="${w}" height="${h_}" fill="${f}"/>`,win=(x,y,w,H)=>`<path d="M${x-w/2} ${y}V${y-H*.6}Q${x-w/2} ${y-H*.85} ${x} ${y-H}Q${x+w/2} ${y-H*.85} ${x+w/2} ${y-H*.6}V${y}Z" fill="var(--arch)"/>`;
+for(const q of[-1,1]){const X=x=>700+q*x;const R=(x,y,w,H)=>rect(q>0?X(x):X(x)-w,y,w,H);h+=R(130,y0-120,440,120);h+=R(250,y0-178,120,60);for(let i=0;i<8;i++)h+=win(X(160+i*54),y0,34,84);for(let i=0;i<3;i++)h+=win(X(276+i*34),y0-126,20,40);h+=dome(X(310),y0-180,.95);h+=R(500,y0-150,70,32)+dome(X(535),y0-150,.7)+R(134,y0-150,60,32)+dome(X(164),y0-150,.6);h+=`<path d="M${X(130)} ${y0-128}H${X(574)}" stroke="var(--arch)" stroke-width="3"/>`}
+h+=`<path d="M582 ${y0}C660 ${y0-70} 676 ${y0-150} 668 ${y0-224}L650 ${y0-262}L676 ${y0-244}H724L750 ${y0-262}L732 ${y0-224}C724 ${y0-150} 740 ${y0-70} 818 ${y0}Z" fill="${F}"/>`;for(const [y,w] of [[36,150],[74,98],[118,72],[196,62]])h+=rect(700-w/2,y0-y,w,7,'var(--arch)');h+=rect(693,y0-215,14,205,'var(--arch)')+rect(698,y0-296,4,90)+`<path d="M702 ${y0-296}q22 -10 44 2q-10 14 0 28q-22 -10 -44 2z" fill="${F}"/>`+rect(100,y0,1200,7)+rect(100,y0+16,1200,2.5);
+for(const y of[1484])h+=`<path d="M560 ${y}H670M730 ${y}H840" stroke="${F}" stroke-width="3"/>`+lotus(700,y,.24);
+s.innerHTML=h</script>
