@@ -54,9 +54,10 @@ async function Scene(n,cfg){const m=MAPS[n],bg=await load(n+'/bg.jpg'),O=await P
   for(const o of O){const q=P.pt(o,cam),X=q.x*f+ox,Y=q.y*f+oy,k=q.s*f;if(X+(o.x+o.w-q.r.bx)*k<-60||X+(o.x-q.r.bx)*k>W+60)continue;const mv=n=>(S.mo&&S.mo(n,t,by[n],q))||{};c.save();c.translate(X,Y);c.scale(k,k);
    const ap=(e,g)=>{if(g.a!=null)c.globalAlpha*=g.a;const px=(g.p?mix(e.x,e.x+e.w,g.p[0]):e.bx)-q.r.bx,py=(g.p?mix(e.y,e.y+e.h,g.p[1]):e.by)-q.r.by;c.translate(px+(g.x||0),py+(g.y||0));c.rotate(g.r||0);c.scale((g.s??1)*(g.sx??1),(g.s??1)*(g.sy??1));c.translate(-px,-py)};
    if(q.r!==o)ap(q.r,mv(q.r.n));const g=mv(o.n);ap(o,g);if(g.a===0){c.restore();continue}const dx=o.x-q.r.bx,dy=o.y-q.r.by,fl=S.fire&&S.fire[o.n];
-   if(fl){const [a,b,l,r]=fl,ya=a*o.h,yb=b*o.h,xl=l*o.w,xr=r*o.w;c.drawImage(o.im,0,yb,o.w,o.h-yb,dx,dy+yb,o.w,o.h-yb);if(ya>0||l>0){c.save();c.beginPath();c.rect(dx,dy,xl,yb+1);c.rect(dx+xr,dy,o.w-xr,yb+1);c.clip();c.drawImage(o.im,dx,dy);c.restore()}flame(c,o.im,xl,ya,xr-xl,yb-ya,dx+xl,dy+ya,t+o.i*1.7)}else c.drawImage(o.im,dx,dy);c.restore();
+   if(fl){const [a,b,l,r]=fl,ya=a*o.h,yb=b*o.h,xl=l*o.w,xr=r*o.w;c.drawImage(o.im,0,yb,o.w,o.h-yb,dx,dy+yb,o.w,o.h-yb);if(ya>0||l>0){c.save();c.beginPath();c.rect(dx,dy,xl,yb+1);c.rect(dx+xr,dy,o.w-xr,yb+1);c.clip();c.drawImage(o.im,dx,dy);c.restore()}flame(c,o.im,xl,ya,xr-xl,yb-ya,dx+xl,dy+ya,t+o.i*1.7)}else if(g.drape)drape(c,o.im,o.w,o.h,dx,dy,g.drape);else c.drawImage(o.im,dx,dy);c.restore();
    if(fl)glow(c,X+(o.x+mix(fl[2],fl[3],.5)*o.w-q.r.bx)*k,Y+(o.y+mix(fl[0],fl[1],.55)*o.h-q.r.by)*k,(S.gl||300)*k,'rgba(255,168,64,.6)',.55+.12*Math.sin(t*12+o.i)+.08*Math.sin(t*19+o.i*3))}}};return P}
 function flame(c,im,sx,sy,sw,sh,dx,dy,t){const n=22,g=1+.09*Math.sin(t*9.5)+.06*Math.sin(t*15.3);for(let i=0;i<n;i++){const u=i/n,h=(1-u)**1.4,x=(Math.sin(t*7+u*5)*.1+Math.sin(t*12.7+u*9)*.05)*sw*h,y0=dy+sh-(sh-sh*u)*g;c.drawImage(im,sx,sy+sh*u,sw,sh/n+.8,dx+x,y0,sw,sh/n*g+1)}}
 /* cloth that waves away from its pole; dir=-1 when it flies to the left */
 function wave(c,im,w,h,dx,dy,t,am,dir=-1){const n=40;for(let i=0;i<n;i++){const u=i/n,q=dir<0?1-u:u;c.drawImage(im,w*u,0,w/n+.7,h,dx+w*u,dy+Math.sin(t*4.2-q*5)*am*q*h,w/n+.8,h)}}
-const HOLD=t=>t;
+/* garlands hang still at the top and swing more towards their ends */
+function drape(c,im,w,h,dx,dy,fn){const n=Math.ceil(h/9);for(let i=0;i<n;i++){const y=h*i/n;c.drawImage(im,0,y,w,h/n+.6,dx+fn(y/h),dy+y,w,h/n+.7)}}
