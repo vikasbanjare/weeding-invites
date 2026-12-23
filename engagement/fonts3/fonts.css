@@ -1,0 +1,7 @@
+@font-face{font-family:'Pinyon Script';src:url(pinyon-script-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Bellefair';src:url(bellefair-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(eb-garamond-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(eb-garamond-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'EB Garamond';src:url(eb-garamond-latin-400-italic.woff2) format('woff2');font-style:italic;font-display:swap}
+@font-face{font-family:'Amita';src:url(amita-devanagari-400-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9;font-display:swap}
+@font-face{font-family:'Amita';src:url(amita-latin-400-normal.woff2) format('woff2');unicode-range:U+0020-00FF;font-display:swap}
