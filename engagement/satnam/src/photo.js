@@ -11,9 +11,9 @@ float dep(sampler2D s,vec2 u,vec2 r){float i=texture(s,u).r;return 1./(r.x+i*i*(
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec4 look(sampler2D c,sampler2D ds,sampler2D g,sampler2D g2,vec3 K,mat3 Q,vec2 r,float w0){
  vec3 dir=vec3(d,-1.)*R;/* = transpose(R)*d */vec2 u=vec2(.5);vec3 zz=texture(zT,gl_FragCoord.xy/res).rgb;float v0=dot(zz,vec3(1.,1./255.,1./65025.)),z=v0<.0005?900.:.04/(v0*v0),z0=z;
- float e=0.;for(int i=0;i<3;i++){vec3 q=Q*(C+dir*z-K);float zq=max(-q.z,.01);u=vec2(q.x/asp,q.y)/zq*F+.5;float s=dep(ds,clamp(u,.001,.999),r);e=abs(s-zq)/zq;vec3 X=K+(vec3((u.x-.5)*asp/F,(u.y-.5)/F,-1.)*Q)*s;float zn=max(.02,-(R*(X-C)).z);if(abs(zn-z0)<.03*z0)z=zn;}
+ float e=0.;for(int i=0;i<4;i++){vec3 q=Q*(C+dir*z-K);float zq=max(-q.z,.01);u=vec2(q.x/asp,q.y)/zq*F+.5;float s=dep(ds,clamp(u,.001,.999),r);e=abs(s-zq)/zq;vec3 X=K+(vec3((u.x-.5)*asp/F,(u.y-.5)/F,-1.)*Q)*s;float zn=max(.02,-(R*(X-C)).z);if(abs(zn-z0)<.1*z0)z=zn;}
  vec3 m=texture(ds,clamp(u,.001,.999)).rgb;
- if(rip>0.&&m.b>.5&&dir.z<-.0005){float tw=(wz-C.z)/dir.z;vec2 X=(C+dir*tw).xy;float vd=max((wy-C.y)/max(dir.y,.02),tw);vec3 q=Q*(C+dir*vd-K);vec2 v=vec2(q.x/asp,q.y)/max(-q.z,.01)*F+.5;
+ if(rip>0.&&m.b>.5&&dir.z<-.0005&&abs((wz-C.z)/dir.z-z0)<.05*z0){float tw=(wz-C.z)/dir.z;vec2 X=(C+dir*tw).xy;float vd=max((wy-C.y)/max(dir.y,.02),tw);vec3 q=Q*(C+dir*vd-K);vec2 v=vec2(q.x/asp,q.y)/max(-q.z,.01)*F+.5;
   float s=rip;float n1=sin(X.x*s*1.7+X.y*s*.9+t*1.7)*.5+sin(X.x*s*-2.3+X.y*s*2.1-t*2.3)*.35+sin(X.y*s*4.1+X.x*s*.6+t*3.1)*.25,n2=cos(X.y*s*3.3-t*2.1+X.x*.7);v+=vec2(n1*.55/asp,n2*.9)*.0105/max(tw*rip*.32,1.);if(texture(ds,clamp(v,.001,.999)).b>.5)u=v;e=0.;}
  vec3 col=texture(c,clamp(u,.0006,.9994)).rgb;float k;
  if(seven>.5){vec3 a=texture(g,u).rgb,b=texture(g2,u).rgb;float s=a.r+a.g+a.b+b.r+b.g+b.b+m.g;float on=a.r*L[0]+a.g*L[1]+a.b*L[2]+b.r*L[3]+b.g*L[4]+b.b*L[5]+m.g*L[6];k=max(1.-s,.0)*amb+on*(1.+fl);}
@@ -23,9 +23,9 @@ void main(){vec4 a=vec4(0.);if(mixk<.999)a+=look(cA,dA,gA,hA,CA,RA,rA,1.-mixk);i
 /* the visible surface as seen by the moved camera: both depth pictures drawn as meshes; torn cells sink behind everything */
 const VS0=HEAD+`in vec2 p;uniform sampler2D dA;uniform vec3 CA;uniform mat3 RA;uniform vec2 rA,cell;uniform float asp;out float iz;out float tear;
 float dp(vec2 u){float i=texelFetch(dA,ivec2(clamp(u,vec2(0.),vec2(.9999))*vec2(textureSize(dA,0))),0).r;return 1./(rA.x+i*i*(rA.y-rA.x));}
-void main(){float z=dp(p),a=dp(p+vec2(cell.x,0.)),b=dp(p-vec2(cell.x,0.)),c=dp(p+vec2(0.,cell.y)),d=dp(p-vec2(0.,cell.y));float hi=max(max(a,b),max(c,d)),lo=min(min(a,b),min(c,d));tear=(abs(a+b-2.*z)>.035*z||abs(c+d-2.*z)>.035*z)?1.:0.;
+void main(){float z=dp(p),a=dp(p+vec2(cell.x,0.)),b=dp(p-vec2(cell.x,0.)),c=dp(p+vec2(0.,cell.y)),d=dp(p-vec2(0.,cell.y));float hi=max(max(a,b),max(c,d)),lo=min(min(a,b),min(c,d));tear=(z>lo*1.035&&(abs(a+b-2.*z)>.03*z||abs(c+d-2.*z)>.03*z))?1.:0.;
  vec3 X=CA+(vec3((p.x-.5)*asp/F,(p.y-.5)/F,-1.)*RA)*z;vec3 q=R*(X-C);float Z=-q.z;iz=1./max(Z,.02);gl_Position=vec4(q.xy*F/fit,(1.-.04/max(Z,.021)*2.)*Z,Z);}`;
-const FS0=HEAD+`in float iz;in float tear;out vec4 o;void main(){float z=1./iz;float g=gl_FragCoord.z;gl_FragDepth=tear>.02?.5+.5*g:.5*g;float v=clamp(sqrt(iz*.04),0.,.99999);vec3 e=fract(v*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);o=vec4(e,1.);}`;
+const FS0=HEAD+`in float iz;in float tear;out vec4 o;void main(){float z=1./iz;float g=gl_FragCoord.z;gl_FragDepth=tear>.5?.5+.5*g:.5*g;float v=clamp(sqrt(iz*.04),0.,.99999);vec3 e=fract(v*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);o=vec4(e,1.);}`;
 /* flames, their glow, and free lights: instanced sprites. a: x y z size, b: light seed kind(0 flame 1 glow 2 light 3 mirrored light) */
 const VS2=HEAD+`in vec2 p;in vec4 a;in vec3 b;uniform sampler2D dA;uniform vec3 CA;uniform mat3 RA;uniform vec2 rA;uniform float asp;out vec2 u;out vec3 v;out float vis;
 void main(){u=p;v=b;vec3 q=R*(a.xyz-C);float z=-q.z;vec2 s=b.z<.5?vec2(.34,.66):b.z<1.5?vec2(5.6):b.z<2.5?vec2(1.):b.z<3.5?vec2(.55,2.6):b.z<4.5?vec2(1.,.55):vec2(1.);vec2 o=p*s*a.w;if(b.z<.5)o.y+=.60*a.w;else if(b.z<1.5)o.y+=.5*a.w;
