@@ -7,7 +7,7 @@ src=open(f'{HERE}/../../wedding/shorts/marble.py').read(); argv=sys.argv; sys.ar
 cutat=lambda a,b:src[src.index(a):src.index(b)]
 exec(src[:src.index("for s in (-1,1):\n    for i in range(6):\n        y=-.4+i*BAY")]); exec(cutat('def box(','YE=17.4')); exec(cutat('def marigold(','for s in(-1,1):\n    for i in range(6):\n        y=-.4+i*BAY; x=s*2.93')); exec(cutat('DIYA=lathe(','FLS=[]'))
 import numpy as np
-RES=int(os.environ.get('RES','100')); SPP=int(os.environ.get('SPP','64')); NF={'baba':240,'jait':210,'mahal':210,'card':210}[SCN]; tall=VW=='v'
+RES=int(os.environ.get('RES','100')); SPP=int(os.environ.get('SPP','64')); NF={'baba':240,'jait':210,'mahal':210,'card':210,'river':120,'seven':24,'jnight':48}[SCN]; tall=VW=='v'
 mix=lambda a,b,k:a+(b-a)*k; ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
 def garland(pts,s=1.25):
     q=[Vector(p) for p in pts]; pts=[q[0]]
@@ -18,7 +18,9 @@ def garland(pts,s=1.25):
         d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized(); e=d.to_track_quat('Z','Y').to_euler()
         for q in(1,-1): o=add('g',MG[(i+(q<0))%4],p+Vector([random.uniform(-.003,.003) for _ in range(3)]),e,(s*random.uniform(.92,1.08),)*2+(q*s*1.25,))
 FLP=[] # flame places, drawn alive in rebuild.py: x,y,z,size
-LG='lamps'; vl=sc.view_layers[0]; vl.lightgroups.add(name=LG)
+LG='lamps'; vl=sc.view_layers[0]; vl.lightgroups.add(name=LG); GR=[LG]
+if SCN=='seven':
+    for i in range(7): vl.lightgroups.add(name=f'g{i}g'); GR.append(f'g{i}g')
 def light(kind,e,c,loc,size=.02,grp=False,to=None,**k):
     l=bpy.data.lights.new('l',kind); l.energy=e; l.color=c
     if kind=='AREA': l.size=size
@@ -28,17 +30,17 @@ def light(kind,e,c,loc,size=.02,grp=False,to=None,**k):
     o=add('l',l,loc); 
     if to is not None: o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
     if kind=='AREA': o.visible_glossy=not grp; o.visible_camera=False
-    if grp: o.lightgroup=LG
+    if grp: o.lightgroup=grp if isinstance(grp,str) else LG
     return o
 CLAY=N('clay'); _n=CLAY.n('TexNoise',Scale=60.,Detail=6.); CLAY.l(CLAY.ramp(_n.outputs['Fac'],[(.3,(.24,.075,.03)),(.75,(.42,.15,.06))]),CLAY.b.inputs['Base Color']); setb(CLAY,Roughness=.75); _b=CLAY.n('Bump',Strength=.25,Distance=.001); CLAY.l(_n.outputs['Fac'],_b.inputs['Height']); CLAY.l(_b.outputs[0],CLAY.b.inputs['Normal'])
 CLAYD=lathe('clayd',dense([(0,0),(.034,0),(.04,.004),(.062,.028),(.074,.046),(.076,.052),(.071,.052),(.058,.034),(.03,.018),(0,.015)],4),64); CLAYD.materials.append(CLAY.m)
 for v in CLAYD.vertices:
     a=math.atan2(v.co.y,v.co.x); k=max(0,math.cos(a+math.pi/2))**7*ss(.012,.05,v.co.z); v.co.x*=1-k*.25; v.co.y*=1+k*.36; v.co.z+=k*.008
 WICK=lathe('wick',[(0,.0),(.0035,.0),(.003,.022),(0,.024)],8); WM=N('wick'); setb(WM,Base_Color=(.03,.02,.015,1)); WICK.materials.append(WM.m)
-def lamp(x,y,z,s=1.,e=1.5,clay=True,body=True,refl=True):
+def lamp(x,y,z,s=1.,e=1.5,clay=True,body=True,refl=True,grp=LG):
     if body: add('d',CLAYD if clay else DIYA,(x,y,z),(0,0,random.uniform(-.5,.5)),s,None if clay else BRASS); add('o',OIL,(x,y,z-.003*s),(0,0,0),s,OILM.m); add('w',WICK,(x,y,z+.032*s),(.12,0,0),s)
-    if refl: f=add('f',FL,(x,y,z+.05*s),(0,0,0),(s*1.0,s*1.0,s*1.15),FM); f.visible_camera=False; f.visible_shadow=False; f.visible_diffuse=False; f.lightgroup=LG
-    FLP.append((x,y,z+.047*s,s*.066)); light('POINT',e*s*s,(1,.47,.15),(x,y,z+.085*s),.011*s,True)
+    if refl: f=add('f',FL,(x,y,z+.05*s),(0,0,0),(s*1.0,s*1.0,s*1.15),FM); f.visible_camera=False; f.visible_shadow=False; f.visible_diffuse=False; f.lightgroup=grp
+    FLP.append((x,y,z+.047*s,s*.066)); light('POINT',e*s*s,(1,.47,.15),(x,y,z+.085*s),.011*s,grp)
 def petals(n,fx,fy,z,s=(.8,1.3),mats=(ROSE,ROSE,ORANGE,IVORY)):
     for _ in range(n): add('p',rp(random.choice(mats)),(fx(),fy(),z),(random.uniform(-.25,.25),random.uniform(-.25,.25),random.uniform(0,6.3)),random.uniform(*s))
 def world(col,st):
@@ -106,6 +108,9 @@ if SCN=='baba':
         e=ss(-.12,1.1,u); d=mix(6.6,4.2,e) if tall else mix(5.7,4.55,e); a=mix(-.16,.10,ss(-.1,1.1,u)); return Vector((math.sin(a)*d,-.4-math.cos(a)*d,mix(1.45,1.86,e))),Vector((0,-.1,mix(1.70,1.80,e) if tall else mix(1.62,1.60,e))),d-.05
     lens=(42,33)[not tall]; fstop=3.2; exposure=.16
 # ============================================================ outdoors =========
+def nightsky(st=.055,moon=(.30,.42,.85)):
+    T,bg=world((0,0,0),1.); n=T.nodes; co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); T.links.new(co.outputs['Generated'],sp.inputs[0]); rp=n.new('ShaderNodeValToRGB'); T.links.new(sp.outputs['Z'],rp.inputs[0]); e=rp.color_ramp.elements; e[0].position=0; e[0].color=(.055,.075,.125,1); e[1].position=.75; e[1].color=(.006,.011,.034,1); q=e.new(.16); q.color=(.022,.036,.085,1)
+    vo=n.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=170; T.links.new(co.outputs['Generated'],vo.inputs['Vector']); m1=n.new('ShaderNodeMapRange'); m1.inputs[1].default_value=.0; m1.inputs[2].default_value=.085; m1.inputs[3].default_value=1; m1.inputs[4].default_value=0; T.links.new(vo.outputs['Distance'],m1.inputs[0]); sc_=n.new('ShaderNodeSeparateColor'); T.links.new(vo.outputs['Color'],sc_.inputs[0]); pw=n.new('ShaderNodeMath'); pw.operation='POWER'; pw.inputs[1].default_value=9; T.links.new(sc_.outputs[0],pw.inputs[0]); mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'; T.links.new(pw.outputs[0],mu.inputs[0]); T.links.new(m1.outputs[0],mu.inputs[1]); m2=n.new('ShaderNodeMath'); m2.operation='MULTIPLY'; m2.inputs[1].default_value=5.; T.links.new(mu.outputs[0],m2.inputs[0]); em=n.new('ShaderNodeMixRGB'); em.blend_type='ADD'; em.inputs[0].default_value=1; T.links.new(rp.outputs[0],em.inputs[1]); T.links.new(m2.outputs[0],em.inputs[2]); T.links.new(em.outputs[0],bg.inputs[0]); return T,bg
 def sky(elev,rot,strength,clouds=.5):
     T,bg=world((0,0,0),strength); n=T.nodes; s=n.new('ShaderNodeTexSky'); s.sky_type='MULTIPLE_SCATTERING'; s.sun_elevation=math.radians(elev); s.sun_rotation=math.radians(rot); s.sun_disc=False; s.altitude=250; s.aerosol_density=1.6; s.ozone_density=1.4
     co=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); T.links.new(co.outputs['Generated'],sp.inputs[0]); ad=n.new('ShaderNodeMath'); ad.inputs[1].default_value=.12; T.links.new(sp.outputs['Z'],ad.inputs[0]); dv=n.new('ShaderNodeVectorMath'); dv.operation='DIVIDE'; T.links.new(co.outputs['Generated'],dv.inputs[0]); T.links.new(ad.outputs[0],dv.inputs[1])
@@ -139,8 +144,9 @@ def grassfield(n,fx,ok,zf=lambda x,y:0,h=(.1,.28)):
         x,y=fx()
         if ok(x,y): add('gr',R.choice(obs),(x,y,zf(x,y)),(0,0,R.uniform(0,6.3)),R.uniform(.8,1.35))
         k_+=1
-if SCN=='jait':
-    LF,BK=trees(); PLA=stone('plaster',(.80,.76,.69),(.70,.65,.58),.9,(.6,.8),.08); PAV=stone('pave',(.42,.31,.21),(.28,.20,.14),3.,(.45,.75),.15,1.1); LAWN=stone('lawn',(.07,.10,.02),(.03,.05,.012),2.,(.9,1.),.6); GLASS=N('gl'); setb(GLASS,Base_Color=(.03,.04,.05,1),Roughness=.08,Specular_IOR_Level=.8); LIT=emit('lit',(1,.58,.22),5.5); proto={}
+NIGHT=SCN=='jnight'
+if SCN in('jait','jnight'):
+    LF,BK=trees(); PLA=stone('plaster',(.80,.76,.69),(.70,.65,.58),.9,(.6,.8),.08); PAV=stone('pave',(.42,.31,.21),(.28,.20,.14),3.,(.45,.75),.15,1.1); LAWN=stone('lawn',(.07,.10,.02),(.03,.05,.012),2.,(.9,1.),.6); GLASS=N('gl'); setb(GLASS,Base_Color=(.03,.04,.05,1),Roughness=.08,Specular_IOR_Level=.8); LIT=emit('lit',(1,.50,.15),2.2 if NIGHT else 5.5); proto={}
     for o in glb():
         o.data.materials.clear(); n=o.name
         if n.startswith('tree'): proto[n.split('.')[0]]=o.data; o.data.materials.append(LF if 'leaf' in n else BK); bpy.data.objects.remove(o); continue
@@ -172,15 +178,81 @@ if SCN=='jait':
     for x,y in((-4.6,-117.5),(2.4,-114),(-1.6,-108),(4.8,-104),(-5.4,-99),(1.2,-96),(6.6,-92),(-3.4,-88),(3,-84),(-6.5,-80),(0,-76),(5,-72),(-3,-68)): lamp(x,y,-.735,3.6,1.1)
     petals(700,lambda:random.uniform(-PX+.3,PX-.3),lambda:random.uniform(-138,-78),-.712,(2.6,4.2))
     # pole and staff; the white flag itself is a live layer
-    T,bg,mx,sp=sky(3.0,118,.17,.7); q=mx.inputs[2]; q.default_value=(6.4,3.1,1.9,1); T.links.new(mx.outputs[0],bg.inputs[0])
-    d=Vector((math.sin(math.radians(118)),math.cos(math.radians(118)),0)); sd=Vector((.93,-.30,.0)).normalized(); el=math.radians(6); v_=Vector((sd.x*math.cos(el),sd.y*math.cos(el),math.sin(el))); so=light('SUN',8.5,(1,.52,.24),(0,0,50),math.radians(.6)); so.rotation_euler=(-v_).to_track_quat('-Z','Y').to_euler()
-    for n_ in T.nodes:
-        if n_.bl_idname=='ShaderNodeTexSky': n_.sun_rotation=math.atan2(sd.x,sd.y)
-    for z,e in((21,900),(40,520),(63,520)): light('POINT',e,(1,.62,.30),(0,-(14 if z<30 else 9.5),z),1.2)
+    if NIGHT:
+        nightsky(); light('SUN',.22,(.50,.64,1.),(0,0,50),math.radians(1),to=(-30,40,0))
+    else:
+        T,bg,mx,sp=sky(3.0,118,.17,.7); q=mx.inputs[2]; q.default_value=(6.4,3.1,1.9,1); T.links.new(mx.outputs[0],bg.inputs[0])
+        d=Vector((math.sin(math.radians(118)),math.cos(math.radians(118)),0)); sd=Vector((.93,-.30,.0)).normalized(); el=math.radians(6); v_=Vector((sd.x*math.cos(el),sd.y*math.cos(el),math.sin(el))); so=light('SUN',8.5,(1,.52,.24),(0,0,50),math.radians(.6)); so.rotation_euler=(-v_).to_track_quat('-Z','Y').to_euler()
+        for n_ in T.nodes:
+            if n_.bl_idname=='ShaderNodeTexSky': n_.sun_rotation=math.atan2(sd.x,sd.y)
+    for z,e in((21,900),(40,520),(63,520)): light('POINT',e*(2.4 if NIGHT else 1),(1,.62,.30),(0,-(14 if z<30 else 9.5),z),1.2)
+    if NIGHT:
+        for a_ in range(8): t_=a_/8*6.283+.39; light('SPOT',5200,(1,.60,.28),(27*math.cos(t_),27*math.sin(t_),.4),.4,to=(6*math.cos(t_),6*math.sin(t_),52),spot_size=1.1,spot_blend=.9)
     def pose(u):
+        if NIGHT: q0=ss(-.15,1.12,0); d_=1-u; p_=(Vector((mix(-3.2,1.8,q0),mix(-122,-106,q0)-7*d_,mix(.5,2.6,q0)+1.2*d_)),Vector((0,0,mix(35,38,q0)-7*d_)),62) if tall else (Vector((mix(-5.,3.,q0),mix(-136,-119,q0)-7*d_,mix(.7,2.8,q0)+1.2*d_)),Vector((0,0,mix(36,39,q0)-7*d_)),62); return p_
         e=ss(-.15,1.12,u); return (Vector((mix(-3.2,1.8,e),mix(-122,-106,e),mix(.5,2.6,e))),Vector((0,0,mix(35,38,e))),62) if tall else (Vector((mix(-5.,3.,e),mix(-136,-119,e),mix(.7,2.8,e))),Vector((0,0,mix(36,39,e))),62)
     lens=(27,25)[not tall]; fstop=11; exposure=-.12
     FLAG=[0,0,82.0]
+if SCN in('river','seven'):
+    LF,BK=trees(); proto={}
+    for o in glb():
+        n=o.name
+        if n.startswith('tree'): o.data.materials.clear(); proto[n.split('.')[0]]=o.data; o.data.materials.append(LF if 'leaf' in n else BK)
+        bpy.data.objects.remove(o)
+    MUD=stone('mud',(.36,.20,.105),(.22,.115,.06),3.2,(.85,.97),.5); EARTH=stone('earth',(.20,.125,.07),(.09,.06,.035),1.6,(.85,1.),.8); WD=stone('wood',(.13,.07,.035),(.06,.032,.018),14.,(.6,.85),.5); LIME=stone('lime',(.62,.55,.46),(.44,.36,.28),4.,(.8,.95),.4)
+    ST=N('straw'); g=ST.n('NewGeometry'); ST.l(ST.ramp(g.outputs['Random Per Island'],[(0,(.10,.066,.028)),(.5,(.25,.17,.075)),(1,(.42,.31,.15))]),ST.b.inputs['Base Color']); setb(ST,Roughness=.85)
+    def gz(x,y): # bank rising from the water
+        d=y-6.4-.7*math.sin(x*.33)-.5*noise.noise(Vector((x*.5,1,0))); return max(-.8,d*.22) if d<0 else min(.52,d*.30)+.12*noise.noise(Vector((x*.7,y*.7,2)))+max(0,y-26)*.05
+    n=130; xs=[(i/n-.5)*(.25+abs(i/n-.5)*1.5)*110 for i in range(n+1)]; ys=[4+(j/n)**1.7*70 for j in range(n+1)]; add('gd',mesh('gd',[(x,y,gz(x,y)) for y in ys for x in xs],[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(n) for i in range(n)]),mat=EARTH)
+    pool(-120,120,-16,90,0.,.05,3.2)
+    def straw(W,Dp,rise,cnt,R):
+        v=[];f=[]
+        for k_ in range(cnt):
+            sd=R.choice((-1,1)); t=R.random()**.8; L=R.uniform(.55,.95); x=R.uniform(-W/2,W/2); w=R.uniform(.004,.009); lay=R.uniform(0,.13)
+            nx=R.uniform(-.07,.07); P=lambda q:Vector((x+nx*(q-t),sd*q*Dp,rise*(1-q)+lay+.05*math.sin(q*9+x*3)*.3)); q0=len(v); t1=min(1.09,t+L/2.6)
+            for q,wd in((t,w),((t+t1)/2,w),(t1,w*.4)):
+                p=P(q); v+=[(p.x-wd,p.y,p.z),(p.x+wd,p.y,p.z+.006)]
+            f+=[(q0,q0+1,q0+3,q0+2),(q0+2,q0+3,q0+5,q0+4)]
+        return mesh('straw',v,f,False)
+    POT=lathe('pot',dense([(.0,0),(.13,.0),(.21,.08),(.25,.19),(.22,.30),(.13,.37),(.115,.41),(.155,.45),(.15,.465),(.10,.42),(0,.40)],4),48); POT.materials.append(CLAY.m)
+    def hut(x,y,rz,s,lit,seed):
+        R=random.Random(seed); e_=bpy.data.objects.new('hut',None); e_.location=(x,y,gz(x,y)-.05); e_.rotation_euler=(0,0,rz); e_.scale=(s,s,s); col.objects.link(e_); mark=set(bpy.data.objects); W,Dp,H=5.2,3.8,2.05
+        front=[[(-W/2,0),(W/2,0),(W/2,H),(-W/2,H)],[(-1.0,.0),(-1.0,1.62),(-.9,1.70),(-.1,1.70),(0,1.62),(0,.0)],[(1.15,.95),(1.15,1.45),(1.7,1.45),(1.7,.95)]]; add('f',curve('f',front,.11,.035),(0,-Dp/2,0),(R90,0,0),mat=MUD); add('b',curve('f',[front[0]],.11,.03),(0,Dp/2,0),(R90,0,0),mat=MUD)
+        for q in(-1,1): add('s',curve('s',[[(-Dp/2,0),(Dp/2,0),(Dp/2,H),(0,H+1.55),(-Dp/2,H)]],.11,.03),(q*W/2,0,0),(R90,0,R90),mat=MUD)
+        box('pl',-W/2-.35,W/2+.35,-Dp/2-1.15,Dp/2+.2,-.5,.16,MUD,.06); box('band',-W/2-.02,W/2+.02,-Dp/2-.135,-Dp/2-.115,.16,.55,LIME,0)
+        add('st',straw(W+1.5,Dp/2+1.3,1.95,9000,R),(0,0,H-.28),mat=ST.m); add('un',mesh('un',[(-W/2-.7,-Dp/2-1.25,H-.30),(W/2+.7,-Dp/2-1.25,H-.30),(W/2+.7,0,H+1.62),(-W/2-.7,0,H+1.62),(-W/2-.7,Dp/2+1.25,H-.30),(W/2+.7,Dp/2+1.25,H-.30)],[(0,1,2,3),(3,2,5,4)],False),mat=ST.m)
+        for q in(-2.6,-1.2,.35,2.6): add('p',lathe('p',[(.055,0),(.05,2.0)],10),(q,-Dp/2-1.0,.1),(R.uniform(-.02,.02),R.uniform(-.02,.02),0),mat=WD)
+        for a_ in((-1.09,-1.0,.16,1.78),(0,.09,.16,1.78)): box('dj',a_[0],a_[1],-Dp/2-.16,-Dp/2+.12,a_[2],a_[3],WD,.01)
+        box('dl',-1.14,.14,-Dp/2-.17,-Dp/2+.12,1.70,1.82,WD,.01); 
+        for q in(1.29,1.42,1.56): box('wb',q-.015,q+.015,-Dp/2-.02,-Dp/2+.02,.95,1.45,WD,0)
+        if lit: light('POINT',60*lit,(1,.47,.15),(-.2,.5,1.25),.07); light('POINT',9*lit,(1,.47,.15),(.9,-Dp/2-.55,1.65),.05); add('hl',lathe('hl',[(0,0),(.05,.02),(.07,.09),(.045,.16),(0,.18)],10),(.9,-Dp/2-.55,1.62),mat=emit('hl',(1,.45,.1),7))
+        for k_ in range(3): add('pt',POT,(1.9-k_*.52,-Dp/2-.62+R.uniform(-.1,.1),.16),(0,0,R.uniform(0,6)),R.uniform(.75,1.1))
+        bpy.context.view_layer.update()
+        for o in set(bpy.data.objects)-mark: o.parent=e_
+    hut(3.1,13.2,-.30,1.,1.,3); hut(-5.2,16.5,.32,.95,.55,7); hut(9.6,17.,-.55,.95,.4,9); hut(-1.2,21.5,.05,.9,.3,12)
+    R=random.Random(21); used=[(3.1,13.2),(-5.2,16.5),(9.6,17.),(-1.2,21.5)]
+    for k_ in range(60):
+        x,y=R.uniform(-42,42),R.uniform(12,60)
+        if any(math.hypot(x-a,y-b)<5.6 for a,b in used) or (y<24 and abs(x)<11): continue
+        used.append((x,y)); j=R.randrange(3); rz=R.uniform(0,6.3); s_=R.uniform(.55,.95)
+        for q in('wood','leaf'): add('t',proto[f'tree{j}_{q}'],(x,y,gz(x,y)-.1),(0,0,rz),s_)
+    grassfield(1500,lambda:(random.gauss(0,11),6.0+abs(random.gauss(0,2.4))),lambda x,y:gz(x,y)>-.12 and not any(math.hypot(x-a,y-b)<3.6 for a,b in used[:4]),lambda x,y:gz(x,y)-.02,(.12,.42))
+    nightsky(); light('SUN',.42,(.50,.65,1.),(0,0,50),math.radians(.8),to=(26,30,2)); light('AREA',5,(1,.5,.2),(3,8.6,2.6),3.,to=(3,13,1))
+if SCN=='river':
+    lamp(0,0,-.012,2.3,.62); P_=[(.55,2.0),(-.25,3.4),(.75,4.7),(1.6,5.7)]
+    for x,y in P_: lamp(x,y,-.012,2.1,.7)
+    for x,y in((2.2,8.4),(2.9,9.3),(1.2,9.0)): lamp(x,y,gz(x,y)+.01,1.7,.9)
+    petals(46,lambda:random.gauss(0,.55),lambda:random.uniform(-.45,1.6),.004,(1.2,1.9))
+    def pose(u):
+        e=ss(-.05,1.05,u); return Vector((mix(.10,.5,e),mix(-1.55 if tall else -1.5,1.9 if tall else 2.6,e),mix(.52,1.5,e))),Vector((mix(.0,2.2,ss(.15,1,u)),mix(.0,13,ss(0,.9,u)),mix(.30 if tall else .20,2.0,ss(0,.9,u)))),mix(1.62,8.,ss(.1,.8,u))
+    lens=(36,32)[not tall]; fstop=2.; exposure=1.15
+if SCN=='seven':
+    for i in range(7):
+        x,y=(.52*math.sin(i*1.12+.35),-.75+i*.56) if tall else ((i-3)*.62,.35+.75*math.cos((i-3)*.42)); lamp(x,y,-.012,2.1,.8,grp=f'g{i}g'); 
+    petals(120,lambda:random.gauss(0,1.1),lambda:random.uniform(-1.6,3.6),.004,(1.2,1.9)); json.dump([[f_[0],f_[1],f_[2]] for f_ in FLP],open(f'{OUT}/lamps.json','w'))
+    def pose(u): 
+        a=mix(-.05,.05,u); return (Vector((a*4,-3.6,1.95)),Vector((0,1.35,.12)),3.9) if tall else (Vector((a*5,-3.5,1.35)),Vector((0,1.2,.42)),4.3)
+    lens=(33,30)[not tall]; fstop=2.8; exposure=1.15
 if SCN=='mahal':
     LF,BK=trees(); PINK=stone('pink',(.62,.27,.155),(.46,.17,.09),2.2,(.6,.85),.18); CREAM=stone('cream',(.80,.68,.52),(.66,.53,.38),2.5,(.55,.8),.1); PAV=stone('pave',(.45,.33,.24),(.30,.21,.15),3.,(.35,.7),.15,.9); GLOW=emit('glow',(1,.31,.05),.5); DOOR=stone('door',(.17,.075,.035),(.09,.04,.02),9.,(.4,.6),.3); proto={}
     for o in glb():
@@ -325,5 +397,5 @@ for k_ in KL:
     M,F=cammat(); fe=OpenEXR.File(nm+'.exr',separate_channels=True); ch={(n if '.' in n and len(n.split('.'))>2 else f'{q.name()}.{n}'):c for q in fe.parts for n,c in q.channels.items()}; g=lambda s_:next((np.array(ch[q].pixels,np.float32) for q in ch if q.endswith(s_)),None)
     if test: print(sorted(ch)[:20],flush=True)
     lum=lambda p:sum(w*g(f'{p}.{q}') for w,q in((.25,'R'),(.65,'G'),(.1,'B')))
-    lampn=next((q[:-2] for q in ch if LG in q and q.endswith('.R')),None); C_=lum('Combined'); Lr=(lum(lampn)/np.maximum(C_,1e-4)).clip(0,1) if lampn else np.zeros_like(C_); z=next(np.array(ch[q].pixels,np.float32) for q in ch if re.search(r'Depth\.',q))
-    np.savez_compressed(nm+'.npz',z=z.astype(np.float32),l=Lr.astype(np.float16),M=M,F=F); os.remove(nm+'.exr'); json.dump(FLP,open(f'{OUT}/flames_{SCN}.json','w')); print('KEY',nm,round(time.time()-t0,1),'s',flush=True)
+    lampn=next((q[:-2] for q in ch if LG in q and q.endswith('.R')),None); C_=lum('Combined'); Lr=(lum(lampn)/np.maximum(C_,1e-4)).clip(0,1) if lampn else np.zeros_like(C_); G7=[(lum(next(q[:-2] for q in ch if f'g{i}g' in q and q.endswith('.R')))/np.maximum(C_,1e-4)).clip(0,1).astype(np.float16) for i in range(7)] if SCN=='seven' else []; z=next(np.array(ch[q].pixels,np.float32) for q in ch if re.search(r'Depth\.',q))
+    np.savez_compressed(nm+'.npz',z=z.astype(np.float32),l=Lr.astype(np.float16),M=M,F=F,g=np.array(G7)); os.remove(nm+'.exr'); json.dump(FLP,open(f'{OUT}/flames_{SCN}.json','w')); print('KEY',nm,round(time.time()-t0,1),'s',flush=True)
