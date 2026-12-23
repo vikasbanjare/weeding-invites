@@ -63,7 +63,7 @@ export async function createPhoto(canvas,base){
     let r=[0,4,8].map(o=>[0,1,2].map(j=>mix(a.M[o+j],b.M[o+j],T0)));const n=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},x3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];r[2]=n(r[2]);r[0]=n(x3(r[1],r[2]));r[1]=x3(r[2],r[0]);return{a,b,T0,C,r,pos}};
   const col=r=>[r[0][0],r[1][0],r[2][0],r[0][1],r[1][1],r[2][1],r[0][2],r[1][2],r[2][2]],rowsOf=M=>col([M.slice(0,3),M.slice(4,7),M.slice(8,11)]);
   let cur=null;
-  function view(name,u,sway,zoom){const sc=J[name],c=camAt(sc,clamp(u)),am={river:.055,baba:.16,seven:.1,jnight:1.5,jait:1.6,mahal:.6,card:.07}[name];const C=c.C.map((q,j)=>q+c.r[0][j]*sway[0]*am-c.r[1][j]*sway[1]*am*.6);
+  function view(name,u,sway,zoom){const sc=J[name],c=camAt(sc,clamp(u)),am={river:.055,baba:.16,seven:.1,jnight:1.5,jait:1.6,mahal:.6,card:.035}[name];const C=c.C.map((q,j)=>q+c.r[0][j]*sway[0]*am-c.r[1][j]*sway[1]*am*.6);
     // lean toward what is being looked at, so the subject stays put
     const D={river:4,baba:5,seven:4.6,jnight:125,jait:125,mahal:30,card:2.3}[name],ax=sway[0]*am/D,ay=sway[1]*am*.6/D;const r=c.r.map(v=>v.slice());for(let j=0;j<3;j++){r[2][j]=c.r[2][j]+c.r[0][j]*ax-c.r[1][j]*ay;r[0][j]=c.r[0][j]-c.r[2][j]*ax;r[1][j]=c.r[1][j]+c.r[2][j]*ay}
     const A=W/H,z=1/((zoom||1)*1.05),fit=A>sc.A?[sc.A*.5*z*1,sc.A/A*.5*z]:[A*.5*z,.5*z];return{sc,c,C,r,R:col(r),fit,F:sc.F}}

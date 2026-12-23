@@ -51,7 +51,7 @@ async function run(W){
     if(s>4&&s<5.99&&(dawn<.999||s<5.02)){const v=W.J.jnight&&W.view('jnight',x(4.1,5),sway);D('jnight',{air:air.jnight(t,1-dawn),u:x(4.1,5),alpha:x(4,4.14),lights:field(b,last_dt,v),flag,dawn:dawn})}
     if(s>5&&s<6.12&&dawn>.001)D('jait',{u:x(5.35,6.1),alpha:ss(0,1,dawn),lights:s<5.9&&dawn<.98?field(b,0,W.view('jait',x(5.35,6.1),sway)).map(q=>{q=q.slice();q[4]*=1-dawn;return q}):null,flag,dawn});
     if(s>5.96&&s<7.12)D('mahal',{air:air.mahal(t,1),u:x(6,7.1),alpha:x(5.96,6.1)});
-    if(s>6.95)D('card',{air:air.card(t,1),u:x(7,7.95),alpha:x(6.95,7.1),zoom:1+ss(0,1,wait)*.05+(left?.12:0)});
+    if(s>6.95)D('card',{air:air.card(t,1),u:.82+.18*x(7,7.95),alpha:x(6.95,7.1),zoom:1+ss(0,1,wait)*.03+(left?.12:0)});
     return ok}
   let last_dt=0;
   function words(){let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=/top|seven/.test(x.e.className)}}

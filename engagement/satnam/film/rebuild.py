@@ -1,14 +1,14 @@
 """Rebuilds every film frame from path traced key views: exact depth moves the pixels, mirrored water keeps its own virtual depth,
 flames, flicker, ripples and the flag are live.   python rebuild.py <keydir> <scene> <v|h> <out.mp4> [frames|a,b,c] """
 import sys,os,glob,json,math,subprocess,numpy as np,cv2
-from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air
+from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 K,SC,VW,OUT=sys.argv[1:5]; FPS=30; NF={'baba':240,'jait':210,'mahal':210,'card':210}[SC]; cv2.setNumThreads(2)
 ks=sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{K}/[0-9]*.npz')); D={}
 FL=json.load(open(f'{K}/flames_{SC}.json')); WAT={'jait':(-.72,-16.,11,-150,-62),'mahal':(-.10,-1.6,3.4,-34,-7.4)}.get(SC)
 LENS=dict(baba=(42,33,3.2),jait=(27,25,11),mahal=(30,27,8),card=(48,46,.75))[SC]; FOCUS=lambda M:{'baba':None,'jait':62,'mahal':26,'card':None}[SC]
 def key(k):
     if k not in D:
-        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); D[k]=(c,z['z'].astype(np.float32),l,z['M'],float(z['F']))
+        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); D[k]=(c,depth(z['z'],SC),l,z['M'],float(z['F']))
         for q in list(D):
             if q<k-110: del D[q]
     return D[k]
