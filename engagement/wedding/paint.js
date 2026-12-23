@@ -15,7 +15,7 @@ const Paint=(()=>{const all=[];
    for(const q of(PAINT[name]||{})[k]||[]){if(q[0]==='glow'){const g=document.createElement('i');g.className='glow';g.style.cssText=`left:${q[1]}%;top:${q[2]}%;width:${q[3]}%`;p.plate.appendChild(g);p.cv.push({g,s:q[1]*7+q[2]});continue}
     const c=document.createElement('canvas');c.className='warp '+q[0];c.style.cssText=`left:${q[1]}%;top:${q[2]}%;width:${q[3]}%;height:${q[4]}%`;p.plate.appendChild(c);p.cv.push({c,q,s:q[1]*3.1+q[2]})}
    p.ready=p.img.decode().catch(()=>{}).then(()=>{fit();draw1(p,0)})}
-  function fit(){if(!p.img.naturalWidth)return;const W=el.clientWidth,H=el.clientHeight,r=p.img.naturalWidth/p.img.naturalHeight,w=Math.max(W,H*r);p.plate.style.width=w+'px';p.plate.style.height=w/r+'px'}
+  function fit(){if(!p.img||!p.img.naturalWidth)return;const W=el.clientWidth,H=el.clientHeight,r=p.img.naturalWidth/p.img.naturalHeight,w=Math.max(W,H*r);p.plate.style.width=w+'px';p.plate.style.height=w/r+'px'}
   build();new ResizeObserver(build).observe(el);p.done=()=>p.ready;all.push(p);return p}
  function draw1(p,t){const I=p.img;if(!I||!I.naturalWidth)return;const W=I.naturalWidth,H=I.naturalHeight;
   for(const o of p.cv){if(o.g){o.g.style.opacity=(.5+.16*Math.sin(t*2.3+o.s)+.1*Math.sin(t*5.7+o.s*2)+.05*Math.sin(t*11+o.s)).toFixed(3);continue}
