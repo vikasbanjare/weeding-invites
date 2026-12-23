@@ -43,13 +43,15 @@ jobs:
           # wedding invitation: hand-painted site for phone and desktop
           mkdir -p public/engagement/wedding/art/paint public/engagement/fonts3
           cp engagement/fonts3/* public/engagement/fonts3/
-          cp engagement/wedding/index.html engagement/wedding/app.css engagement/wedding/app.js engagement/wedding/paint.js engagement/wedding/music.mp3 public/engagement/wedding/
+          cp engagement/wedding/index.html engagement/wedding/app.css engagement/wedding/app.js engagement/wedding/paint.js engagement/wedding/layers.js engagement/wedding/play.js engagement/wedding/music.mp3 public/engagement/wedding/
           cp engagement/wedding/art/paint/*.webp public/engagement/wedding/art/paint/
           cp engagement/wedding/share.jpg public/engagement/wedding/
+          cp engagement/wedding/art/door-*.svg public/engagement/wedding/art/
+          cp -r engagement/wedding/art/layers public/engagement/wedding/art/
           mkdir -p public/engagement/satnam/fonts public/engagement/satnam/img
           cp engagement/satnam/index.html engagement/satnam/app.css engagement/satnam/app.js engagement/satnam/music.mp3 engagement/satnam/share.jpg public/engagement/satnam/
           cp engagement/satnam/fonts/* public/engagement/satnam/fonts/
-          cp engagement/satnam/img/*.webp public/engagement/satnam/img/
+          cp -r engagement/satnam/img/. public/engagement/satnam/img/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
