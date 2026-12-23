@@ -48,7 +48,7 @@ function jaitkhamScene(){
     <linearGradient id="jB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9bfba"/><stop offset="1" stop-color="#b08d8f"/></linearGradient>
     <linearGradient id="jW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8664f"/><stop offset=".45" stop-color="#7b2042"/><stop offset="1" stop-color="#560b23"/></linearGradient>
     <linearGradient id="jm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="jM"><rect y="700" width="480" height="160" fill="url(#jm)"/></mask>
-    <filter id="jr" x="-10%" width="120%"><feTurbulence type="fractalNoise" baseFrequency=".008 .09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="13"/></filter></defs>
+    <filter id="jr" x="-10%" width="120%"><feTurbulence type="fractalNoise" baseFrequency=".008 .09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></defs>
     <rect width="480" height="860" fill="url(#jS)"/>${stars}
     <g class="jsunrise"><g transform="translate(240 430)"><g class="jspin" fill="url(#jry)">${rays}</g><circle r="190" fill="url(#jhalo)"/><circle r="104" fill="url(#jsun)"/><circle r="112" fill="none" stroke="#ffe6b0" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/></g></g>
     <g class="jdrift">${cloud(70,360,.9,'#c9606a',.75)}${cloud(420,300,.7,'#a8465c',.8)}</g><g class="jdrift b">${cloud(400,520,1.05,'#ec9a72',.8)}${cloud(60,560,1.15,'#f0a878',.75)}</g>
@@ -57,7 +57,7 @@ function jaitkhamScene(){
     <g class="jbirds">${bird(0,0,1,1.1)}${bird(-34,14,.8,1.25)}${bird(-30,-18,.75,1)}${bird(-66,30,.65,1.3)}${bird(-62,-32,.6,1.15)}</g>
     <g class="jtower" transform="translate(240 308) scale(1.06)">${tower}</g>
     <rect y="694" width="480" height="8" fill="#e6c49c"/><rect y="700" width="480" height="160" fill="url(#jW)"/>
-    <g mask="url(#jM)"><g filter="url(#jr)" opacity=".75"><path d="M106 700 L132 790 L178 860 H302 L348 790 L374 700Z" fill="#ffe9cf"/><circle cx="240" cy="940" r="120" fill="#ffd98a"/></g></g>${sh}
+    <g mask="url(#jM)"><g filter="url(#jr)" opacity=".75"><g transform="translate(240 1092) scale(1.06 -1.06)" opacity=".8">${[-88,-58,-31,31,58,88].map(a=>rib(a,0)).join("")}<path d="M-20 22L-22 150L-30 250L-44 334H44L30 250L22 150L20 22Z" fill="#ffe9cf"/></g></g></g>${sh}
     ${[24,72,120,168,312,360,408,456].map((x,i)=>diya(x,694,.95,i)).join('')}<g class="jbob">${diya(96,768,1.15,3)}${diya(356,752,1,6)}${diya(300,806,1.3,1)}</g><g class="jbob b">${diya(160,812,1.25,5)}${diya(414,800,1.1,2)}${diya(44,826,1.35,7)}</g>
   </svg>`;
 }

@@ -235,6 +235,15 @@ body[data-theme="satnammahal"] .person h2{font-weight:600}
 .darshan img{position:relative}
 .darshan img{display:block;width:228px;margin:0 auto;filter:drop-shadow(0 8px 12px rgba(110,70,20,.28))}
 .darshan .sp{position:absolute;left:0;bottom:0;width:300px;filter:none}
+/* finishing */
+.ln{display:block;white-space:nowrap}.rel{display:block;font-style:italic;color:#a5742f;margin-top:8px}.home{display:block;margin-top:12px;font-size:.94em}
+.farman .sheet{padding-left:20px;padding-right:20px}
+.body,.title{text-wrap:balance}.hole .where,.hole h3{text-wrap:balance}
+.hole .deco .occ{height:112%;width:auto;position:relative;z-index:1}
+body[data-theme="satnammahal"] .sec{padding-top:60px;padding-bottom:56px}
+body[data-theme="satnammahal"] .knot{margin-top:-60px}
+body[data-theme="satnammahal"] .vista{margin:6px -24px -56px;height:250px}
+body[data-theme="satnammahal"] .switch:empty{display:none}
 /* Girodhpuri Dham scene */
 .gspin{transform-origin:240px 196px;animation:jspin 90s linear infinite}
 .dham{position:relative;height:min(780px,178vw);overflow:hidden;background:#5c1238}
@@ -312,13 +321,13 @@ body[data-theme="satnammahal"] .couple #coupleArt:empty{display:none}
       <div class="person">
         <p class="role">The Groom</p>
         <h2>Avinash</h2>
-        <p>Grandson of <b>Late Shri Bisahu Ram Banjare</b> &amp; <b>Late Smt. Bitawan Bai Banjare</b><br>Son of <b>Shri G. L. Banjare</b> &amp; <b>Smt. Sandhya Banjare</b><br>Ekta Vihar, Dadar Khurd, Korba (C.G.)</p>
+        <p><span class="rel">Son of</span><span class="ln"><b>Shri G. L. Banjare</b></span><span class="ln"><b>Smt. Sandhya Banjare</b></span><span class="rel">Grandson of</span><span class="ln"><b>Late Shri Bisahu Ram Banjare</b></span><span class="ln"><b>Late Smt. Bitawan Bai Banjare</b></span><span class="home">Ekta Vihar, Dadar Khurd<br>Dist. Korba (C.G.)</span></p>
       </div>
       <p class="with">with</p>
       <div class="person">
         <p class="role">The Bride</p>
         <h2>Divya</h2>
-        <p>Granddaughter of <b>Late Shri Dauram Lahre</b> &amp; <b>Late Smt. Sukwara Lahre</b><br>Daughter of <b>Shri Uttra Kumar Lahre</b> &amp; <b>Smt. Indira Lahre</b><br>Housing Board Colony, Dadar Khurd, Korba (C.G.)</p>
+        <p><span class="rel">Daughter of</span><span class="ln"><b>Shri Uttra Kumar Lahre</b></span><span class="ln"><b>Smt. Indira Lahre</b></span><span class="rel">Granddaughter of</span><span class="ln"><b>Late Shri Dauram Lahre</b></span><span class="ln"><b>Late Smt. Sukwara Lahre</b></span><span class="home">Housing Board Colony, Dadar Khurd<br>Dist. Korba (C.G.)</span></p>
       </div>
       </div><div class="rod b"></div></div>
       <div id="coupleArt"></div>
@@ -404,6 +413,7 @@ body[data-theme="satnammahal"] .couple #coupleArt:empty{display:none}
 <audio id="song" loop preload="none"></audio>
 
 <script src="art/jaitkham.js"></script>
+<script src="art/occasions.js"></script>
 <script>
 /* ===================== WEDDING DETAILS (from the printed card) ===================== */
 const W = {
@@ -574,10 +584,11 @@ const leaf=side=>{ // one painted door leaf: 120 x 438, hinge at x=0 (mirrored f
    <rect x="16" y="298" width="88" height="106" fill="#6a1030" stroke="url(#bs)" stroke-width="2"/><path d="M60 306 L98 351 L60 396 L22 351Z" fill="none" stroke="#f7dcaa" stroke-width="1.4"/>${flower(60,351,24)}${[[28,310],[92,310],[28,392],[92,392]].map(p=>flower(p[0],p[1],7)).join('')}
    <rect x="110" y="0" width="10" height="438" fill="url(#bs)" opacity=".85"/><circle cx="104" cy="276" r="6" fill="url(#bs)"/><circle cx="104" cy="289" r="11" fill="none" stroke="url(#bs)" stroke-width="3.4"/></g></svg></div>`};
 const DECO=['','','','herald','palace2'];
+const OCC=typeof occasionArt==='function'?occasionArt():[];
 const ORD=['First','Second','Third','Fourth','Fifth'];
 let lastDay='';
 $('events').innerHTML=W.events.map((e,i)=>{const [wd,dt]=e.day.split(', ');const mark=e.day!==lastDay?`<p class="daymark reveal">${dt.replace(/ 20\d\d/,'')}<small>${wd}</small></p>`:'';lastDay=e.day;
-  return mark+`<article class="gate" data-open=".5">${frame}<div class="hole"><div class="in"><p class="no">${ORD[i]} occasion</p><h3>${e.name}</h3><p class="when">${e.day.replace(', ',', ')}</p>${e.time?`<p class="when">${e.time}</p>`:''}<p class="where">${e.where}</p><button class="chip" data-cal="${i}">${calIco}Add to calendar</button><div class="deco"><img class="fl" src="art/corner.webp" alt="">${DECO[i]?`<img src="${R}${DECO[i]}.png" alt="">`:''}<img class="fl r" src="art/corner.webp" alt=""></div></div>${leaf('l')}${leaf('r')}</div></article>`}).join('');
+  return mark+`<article class="gate" data-open=".5">${frame}<div class="hole"><div class="in"><p class="no">${ORD[i]} occasion</p><h3>${e.name}</h3><p class="when">${e.day.replace(', ',', ')}</p>${e.time?`<p class="when">${e.time}</p>`:''}<p class="where">${e.where.replace(', Dadar',',<br>Dadar')}</p><button class="chip" data-cal="${i}">${calIco}Add to calendar</button><div class="deco"><img class="fl" src="art/corner.webp" alt="">${DECO[i]?`<img src="${R}${DECO[i]}.png" alt="">`:(OCC[i]||'')}<img class="fl r" src="art/corner.webp" alt=""></div></div>${leaf('l')}${leaf('r')}</div></article>`}).join('');
 $('rEvents').innerHTML=W.events.map((e,i)=>`<label><input type="checkbox" value="${i}" checked>${e.name.split(' (')[0]}</label>`).join('');
 
 /* ===================== CALENDAR (.ics) ===================== */
@@ -617,7 +628,7 @@ mbtn.addEventListener('click',()=>{if(song.paused){song.play();mbtn.classList.re
 $('enter').addEventListener('click',()=>{
   $('cover').classList.add('gone'); document.body.classList.remove('locked');
   if(W.music){song.play().then(()=>mbtn.classList.remove('off')).catch(()=>{})}
-  setTimeout(()=>{$('cover').style.display='none';window.scrollTo(0,0);petals()},1500);
+  setTimeout(()=>{$('cover').style.display='none';window.scrollTo(0,0);if(theme!=='satnammahal')petals()},1500);
 });
 /* things that open as you scroll: doors, scroll, knot, baraat */
 const openers=document.querySelectorAll('[data-open]');
