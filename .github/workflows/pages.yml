@@ -40,13 +40,12 @@ jobs:
           cp engagement/rajwada/out/rajwada-1080p.mp4 engagement/rajwada/out/rajwada-poster-2160x3840.jpg public/engagement/rajwada/out/
           cp engagement/pali-photo/out/pali-photo-1080p.mp4 engagement/pali-photo/out/pali-photo-poster-2160x3840.jpg public/engagement/pali-photo/out/
           cp engagement/jharokha/out/jharokha-1080p.mp4 engagement/jharokha/out/jharokha-poster-2160x3840.jpg public/engagement/jharokha/out/
-          # wedding website (themes chosen with ?theme=satnam|mahal|mandir|jharokha|shahi)
-          mkdir -p public/engagement/wedding/covers public/engagement/rajwada/cut
-          cp engagement/wedding/index.html engagement/wedding/guru.jpg public/engagement/wedding/
-          cp engagement/wedding/covers/*.jpg public/engagement/wedding/covers/
-          mkdir -p public/engagement/wedding/art && cp engagement/wedding/art/*.webp engagement/wedding/art/jaitkham.js engagement/wedding/art/occasions.js public/engagement/wedding/art/
-          cp engagement/rajwada/cut/*.png public/engagement/rajwada/cut/
-          mkdir -p public/engagement/rajwada/assets && cp engagement/rajwada/assets/clouds.png public/engagement/rajwada/assets/
+          # wedding invitation: hand-painted site for phone and desktop
+          mkdir -p public/engagement/wedding/art/paint public/engagement/fonts3
+          cp engagement/fonts3/* public/engagement/fonts3/
+          cp engagement/wedding/index.html engagement/wedding/app.css engagement/wedding/app.js engagement/wedding/paint.js engagement/wedding/music.mp3 public/engagement/wedding/
+          cp engagement/wedding/art/paint/*.webp public/engagement/wedding/art/paint/
+          cp engagement/wedding/share.jpg public/engagement/wedding/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
