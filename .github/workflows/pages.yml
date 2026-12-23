@@ -44,6 +44,7 @@ jobs:
           mkdir -p public/engagement/wedding/covers public/engagement/rajwada/cut
           cp engagement/wedding/index.html engagement/wedding/guru.jpg public/engagement/wedding/
           cp engagement/wedding/covers/*.jpg public/engagement/wedding/covers/
+          mkdir -p public/engagement/wedding/art && cp engagement/wedding/art/*.webp engagement/wedding/art/jaitkham.js public/engagement/wedding/art/
           cp engagement/rajwada/cut/*.png public/engagement/rajwada/cut/
           mkdir -p public/engagement/rajwada/assets && cp engagement/rajwada/assets/clouds.png public/engagement/rajwada/assets/
       - uses: actions/configure-pages@v5
