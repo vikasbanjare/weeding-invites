@@ -46,7 +46,7 @@ async function run(W){
   function paint(){const sway=[m.sx,m.sy],b={t,sway};W.begin();let ok=true;const D=(k,o)=>{const r=W.scene(k,{...b,...o});ok=ok&&r;return r};
     const x=(a,b)=>ss(a,b,s);
     if(s<2.1)D('river',{air:air.river(t,lit),u:x(.35,1.9)*.92+.0,lit,chain:true,amb:mix(.8,1,lit),alpha:1});
-    if(s>1.9&&s<3.1){const r=x(2.4,2.62);D('baba',{air:air.baba(t,x(2.45,2.65)),u:x(2.05,3)*.95,lit:x(2.3,2.52),chain:true,amb:mix(.035,1,r),alpha:x(1.9,2.06)})}
+    if(s>1.9&&s<3.1){const r=x(2.4,2.62);D('baba',{air:air.baba(t,x(2.45,2.65)),u:x(2.05,3)*.82,lit:x(2.3,2.52),chain:true,amb:mix(.035,1,r),alpha:x(1.9,2.06)})}
     if(s>2.96&&s<4.16)D('seven',{air:air.seven(t,1),zoom:1+.05*x(3,4),u:.06*x(3,4),lamps,amb:1,alpha:x(2.96,3.08)});
     if(s>4&&s<5.99&&(dawn<.999||s<5.02)){const v=W.J.jnight&&W.view('jnight',x(4.1,5),sway);D('jnight',{air:air.jnight(t,1-dawn),u:x(4.1,5),alpha:x(4,4.14),lights:field(b,last_dt,v),flag,dawn:dawn})}
     if(s>5&&s<6.12&&dawn>.001)D('jait',{u:x(5.35,6.1),alpha:ss(0,1,dawn),lights:s<5.9&&dawn<.98?field(b,0,W.view('jait',x(5.35,6.1),sway)).map(q=>{q=q.slice();q[4]*=1-dawn;return q}):null,flag,dawn});
