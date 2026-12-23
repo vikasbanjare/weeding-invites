@@ -10,10 +10,13 @@ import numpy as np
 RES=int(os.environ.get('RES','100')); SPP=int(os.environ.get('SPP','64')); NF={'baba':240,'jait':210,'mahal':210,'card':210}[SCN]; tall=VW=='v'
 mix=lambda a,b,k:a+(b-a)*k; ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(x-a)/(b-a))))
 def garland(pts,s=1.25):
-    pts=[Vector(p) for p in pts]; acc=0
+    q=[Vector(p) for p in pts]; pts=[q[0]]
+    for p in q[1:]:
+        while (p-pts[-1]).length>=.052*s/1.25: pts.append(pts[-1]+(p-pts[-1]).normalized()*.052*s/1.25)
+    s*=1.42
     for i,p in enumerate(pts):
         d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized(); e=d.to_track_quat('Z','Y').to_euler()
-        for q in(1,-1): o=add('g',MG[(i+(q<0))%4],p+Vector([random.uniform(-.003,.003) for _ in range(3)]),e,(s*random.uniform(.92,1.08),)*2+(q*s*1.5,))
+        for q in(1,-1): o=add('g',MG[(i+(q<0))%4],p+Vector([random.uniform(-.003,.003) for _ in range(3)]),e,(s*random.uniform(.92,1.08),)*2+(q*s*1.25,))
 FLP=[] # flame places, drawn alive in rebuild.py: x,y,z,size
 LG='lamps'; vl=sc.view_layers[0]; vl.lightgroups.add(name=LG)
 def light(kind,e,c,loc,size=.02,grp=False,to=None,**k):
@@ -24,6 +27,7 @@ def light(kind,e,c,loc,size=.02,grp=False,to=None,**k):
     for a,v in k.items(): setattr(l,a,v)
     o=add('l',l,loc); 
     if to is not None: o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    if kind=='AREA': o.visible_glossy=not grp; o.visible_camera=False
     if grp: o.lightgroup=LG
     return o
 CLAY=N('clay'); _n=CLAY.n('TexNoise',Scale=60.,Detail=6.); CLAY.l(CLAY.ramp(_n.outputs['Fac'],[(.3,(.24,.075,.03)),(.75,(.42,.15,.06))]),CLAY.b.inputs['Base Color']); setb(CLAY,Roughness=.75); _b=CLAY.n('Bump',Strength=.25,Distance=.001); CLAY.l(_n.outputs['Fac'],_b.inputs['Height']); CLAY.l(_b.outputs[0],CLAY.b.inputs['Normal'])
@@ -97,10 +101,10 @@ if SCN=='baba':
     petals(260,lambda:random.gauss(0,1.0),lambda:random.uniform(-1.3,-.7),.625); petals(500,lambda:random.gauss(0,1.5),lambda:-1.5-abs(random.gauss(0,.8)),.004)
     for i in range(46): add('m',MG[i%4],(random.choice((-1,1))*random.uniform(.2,1.9),random.uniform(-.98,-.7),.632),(random.uniform(-.3,.3),random.uniform(-.3,.3),random.uniform(0,6)),random.uniform(1.1,1.6))
     world((.35,.45,.7),.05)
-    light('AREA',50,(1,.84,.66),(-2.3,-3.9,4.2),1.3,to=(0,-.2,1.7)); light('AREA',13,(.58,.72,1.),(3.2,-3.4,2.6),1.6,to=(0,0,1.6)); light('AREA',9,(1,.72,.40),(0,.28,3.2),.5,to=(0,.36,2.0)); light('AREA',22,(1,.58,.26),(0,-2.2,.75),1.2,to=(0,-.2,1.9),grp=True)
+    light('AREA',38,(1,.90,.78),(-2.3,-3.9,4.2),1.3,to=(0,-.2,1.7)); light('AREA',11,(.52,.68,1.),(3.2,-3.4,2.6),1.6,to=(0,0,1.6)); light('AREA',9,(1,.72,.40),(0,.05,3.25),.4,to=(0,.36,2.0)); light('AREA',15,(1,.60,.30),(0,-2.2,.75),1.2,to=(0,-.2,1.9),grp=True)
     def pose(u):
-        e=ss(-.12,1.1,u); d=mix(6.6,4.2,e) if tall else mix(5.6,3.7,e); a=mix(-.16,.10,ss(-.1,1.1,u)); return Vector((math.sin(a)*d,-.4-math.cos(a)*d,mix(1.45,1.86,e))),Vector((0,-.1,mix(1.70,1.80,e))),d-.05
-    lens=(42,33)[not tall]; fstop=3.2; exposure=.1
+        e=ss(-.12,1.1,u); d=mix(6.6,4.2,e) if tall else mix(5.7,4.55,e); a=mix(-.16,.10,ss(-.1,1.1,u)); return Vector((math.sin(a)*d,-.4-math.cos(a)*d,mix(1.45,1.86,e))),Vector((0,-.1,mix(1.70,1.80,e) if tall else mix(1.62,1.60,e))),d-.05
+    lens=(42,33)[not tall]; fstop=3.2; exposure=.16
 # ============================================================ outdoors =========
 def sky(elev,rot,strength,clouds=.5):
     T,bg=world((0,0,0),strength); n=T.nodes; s=n.new('ShaderNodeTexSky'); s.sky_type='MULTIPLE_SCATTERING'; s.sun_elevation=math.radians(elev); s.sun_rotation=math.radians(rot); s.sun_disc=False; s.altitude=250; s.aerosol_density=1.6; s.ozone_density=1.4
@@ -174,11 +178,11 @@ if SCN=='jait':
         if n_.bl_idname=='ShaderNodeTexSky': n_.sun_rotation=math.atan2(sd.x,sd.y)
     for z,e in((21,900),(40,520),(63,520)): light('POINT',e,(1,.62,.30),(0,-(14 if z<30 else 9.5),z),1.2)
     def pose(u):
-        e=ss(-.15,1.12,u); return (Vector((mix(-3.2,1.8,e),mix(-122,-106,e),mix(.5,2.6,e))),Vector((0,0,mix(35,38,e))),62) if tall else (Vector((mix(-5.,3.,e),mix(-136,-119,e),mix(.7,2.8,e))),Vector((0,0,mix(33,35,e))),62)
+        e=ss(-.15,1.12,u); return (Vector((mix(-3.2,1.8,e),mix(-122,-106,e),mix(.5,2.6,e))),Vector((0,0,mix(35,38,e))),62) if tall else (Vector((mix(-5.,3.,e),mix(-136,-119,e),mix(.7,2.8,e))),Vector((0,0,mix(36,39,e))),62)
     lens=(27,25)[not tall]; fstop=11; exposure=-.12
     FLAG=[0,0,82.0]
 if SCN=='mahal':
-    LF,BK=trees(); PINK=stone('pink',(.62,.27,.155),(.46,.17,.09),2.2,(.6,.85),.18); CREAM=stone('cream',(.80,.68,.52),(.66,.53,.38),2.5,(.55,.8),.1); PAV=stone('pave',(.45,.33,.24),(.30,.21,.15),3.,(.35,.7),.15,.9); GLOW=emit('glow',(1,.40,.09),.62); DOOR=stone('door',(.17,.075,.035),(.09,.04,.02),9.,(.4,.6),.3); proto={}
+    LF,BK=trees(); PINK=stone('pink',(.62,.27,.155),(.46,.17,.09),2.2,(.6,.85),.18); CREAM=stone('cream',(.80,.68,.52),(.66,.53,.38),2.5,(.55,.8),.1); PAV=stone('pave',(.45,.33,.24),(.30,.21,.15),3.,(.35,.7),.15,.9); GLOW=emit('glow',(1,.31,.05),.5); DOOR=stone('door',(.17,.075,.035),(.09,.04,.02),9.,(.4,.6),.3); proto={}
     for o in glb():
         n=o.name
         if n.startswith('tree'): o.data.materials.clear(); proto[n.split('.')[0]]=o.data; o.data.materials.append(LF if 'leaf' in n else BK)
@@ -255,6 +259,13 @@ if SCN=='mahal':
     for x,y,s_ in((-19,-4,.75),(19.5,-3,.8),(-17.5,-13,.55),(18,-14,.58),(-24,2,1.),(25,3,1.),(-12,14,1.),(-4,16,.95),(6,15,1.),(13,14,1.05),(-20,12,1.1),(21,13,1.1)):
         j=R.randrange(3); rz=R.uniform(0,6.3)
         for q in('wood','leaf'): add('t',proto[f'tree{j}_{q}'],(x,y,0),(0,0,rz),s_)
+    for i in range(46):
+        x=(i-22.5)*3.6+R.uniform(-1.4,1.4); y=R.uniform(20,40)+abs(x)*.05; j=R.randrange(3); rz=R.uniform(0,6.3); s_=R.uniform(.8,1.2)
+        for q in('wood','leaf'): add('t',proto[f'tree{j}_{q}'],(x,y,-.3),(0,0,rz),s_)
+    for q in(-1,1):
+        box('wall',*sorted((q*15.6,q*60)),3.,3.5,0,2.6,PINK,.02); box('wt',*sorted((q*15.6,q*60)),2.9,3.6,2.6,2.8,CREAM,.02)
+        for x,y in((18.5,-6),(18,-15.5),(24,-1)): light('POINT',420,(1,.55,.24),(q*x-q*2.2,y-1.6,1.),.25)
+        for k_ in range(6): light('SPOT',240,(1,.55,.24),(q*(18+k_*5),1.4,.1),.15,to=(q*(18+k_*5),3.,3),spot_size=1.5,spot_blend=.9)
     MS=2.2; T,bg,mx,sp=sky(-1.2,0,MS,.5); mx.inputs[2].default_value=(.10,.05,.06,1); T.links.new(mx.outputs[0],bg.inputs[0])
     for n_ in T.nodes:
         if n_.bl_idname=='ShaderNodeTexSky': n_.sun_elevation=math.radians(-3.2); n_.sun_rotation=math.radians(24)
@@ -262,7 +273,7 @@ if SCN=='mahal':
     for q in(-1,1): 
         for x in(2,6.6,10,13.6): light('SPOT',420,(1,.55,.24),(q*x,-3.6,.2),.15,to=(q*x,-.2,9),spot_size=1.3,spot_blend=.9)
     def pose(u):
-        e=ss(-.15,1.12,u); return (Vector((mix(.9,-.5,e),mix(-33.6,-27.5,e),mix(.62,1.9,e))),Vector((0,0,mix(6.2,7.6,e))),26) if tall else (Vector((mix(2.2,-1.4,e),mix(-31.5,-25,e),mix(.7,2.1,e))),Vector((0,0,mix(6.2,7.3,e))),26)
+        e=ss(-.15,1.12,u); return (Vector((mix(.9,-.5,e),mix(-33.6,-27.5,e),mix(.62,1.9,e))),Vector((0,0,mix(6.2,7.6,e))),26) if tall else (Vector((mix(2.2,-1.4,e),mix(-33.4,-29,e),mix(.7,2.1,e))),Vector((0,0,mix(6.6,7.5,e))),26)
     lens=(30,27)[not tall]; fstop=8; exposure=.38
 if SCN=='card':
     TB=marble('tb',(.03,.085,.065),(.36,.44,.38),2.2,(.05,.16)); box('tb',-3,3,-2.2,4,-.1,0,TB,.01)
@@ -286,7 +297,7 @@ if SCN=='card':
     for i in range(30): q=random.choice((-1,1)); x,y,z=q*random.uniform(.7,1.8),random.uniform(2.6,9),random.uniform(-1.1,-.9) if i%3 else random.uniform(.4,1.9); add('bk',FL,(x,y,z),s=1.5,mat=BK2); light('POINT',2.6,(1,.5,.18),(x,y,z+.1),.03)
     world((.5,.42,.36),.16); light('AREA',14,(1,.86,.68),(-1.3,-1.1,2.1),.55,to=(0,.1,.5)); light('AREA',7,(1,.70,.42),(1.5,-.7,1.3),.5,to=(0,.1,.5)); light('AREA',4,(.7,.8,1.),(.2,-2.,2.2),1.,to=(0,.1,.5)); ko=light('AREA',9,(1,.8,.55),(0,-1.0,1.9),.35,to=(0,.13,.55))
     def pose(u):
-        e=ss(-.12,1.1,u); d=mix(2.75,2.18,e) if tall else mix(2.5,2.05,e); a=mix(.20,-.13,ss(-.1,1.1,u)); return Vector((math.sin(a)*d,.13-math.cos(a)*d,mix(.95,.80,e))),Vector((0,.12,mix(.50,.52,e))),d-.02
+        e=ss(-.12,1.1,u); d=mix(2.75,2.18,e) if tall else mix(2.6,2.42,e); a=mix(.20,-.13,ss(-.1,1.1,u)); return Vector((math.sin(a)*d,.13-math.cos(a)*d,mix(.95,.80,e))),Vector((0,.12,mix(.50,.52,e))),d-.02
     lens=(48,46)[not tall]; fstop=.75; exposure=.1
 # ---- camera, render, save --------------------------------------------------
 cd=bpy.data.cameras.new('c'); cam=add('c',cd); sc.camera=cam; cd.sensor_fit='VERTICAL' if tall else 'HORIZONTAL'; cd.sensor_width=36; cd.sensor_height=36 if tall else 20.25; cd.lens=lens; cd.dof.use_dof=True; cd.dof.aperture_fstop=fstop; cd.dof.aperture_blades=9; cd.clip_end=3000; cd.clip_start=.02

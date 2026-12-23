@@ -32,13 +32,13 @@ def splat(z,fx,cx,cy,R,t,H,W,out):
                     if 0<=ii<W and 0<=jj<H and Z<out[jj,ii]: out[jj,ii]=Z
 def noise1(t,s): return math.sin(t*7.3+s*3.1)*.45+math.sin(t*12.9+s*5.7)*.3+math.sin(t*3.1+s*1.3)*.25
 def flame_sprite(h,t,s):
-    n=max(8,int(h*2.6)); w=max(6,int(h*1.5)); y,x=np.mgrid[0:n,0:w].astype(np.float32); y=1-(y+.5)/n; x=(x+.5)/w*2-1; hh=.80*(1+.10*noise1(t,s)); yy=y/hh; sway=(.22*noise1(t*.6,s+4)+.14*np.sin(y*5-t*9+s))*y*y; r=.62*np.maximum(yy,0)**.45*np.maximum(1-yy,0)**.8*1.35+1e-4; d=np.abs(x-sway)/r; a=np.clip((1.02-d)/.34,0,1); a=a*a*(3-2*a)*(yy<1)*np.clip(yy/.07,0,1); core=np.clip(1-d,0,1)**.6*np.clip(1.15-yy,0,1); c=np.stack([.18+.62*core,.52+.42*core,1.0+0*core],-1)
-    b=np.clip(1-yy/.17,0,1)[...,None]; c=c*(1-b*.75)+np.array([.75,.42,.25],np.float32)*b*.75; return c*a[...,None],a*(1-.5*b[...,0])
+    n=max(8,int(h*2.7)); w=max(8,int(h*1.7)); y,x=np.mgrid[0:n,0:w].astype(np.float32); y=1-(y+.5)/n; x=(x+.5)/w*2-1; hh=.80*(1+.10*noise1(t,s)); yy=y/hh; sway=(.20*noise1(t*.6,s+4)+.12*np.sin(y*5-t*9+s))*y*y; Y=np.clip(yy,1e-4,1); r=.50*Y**.5*(1-Y)**.72*1.75+1e-4; q=np.abs(x-sway)/r; body=np.exp(-(q**2.6)*1.25)*(yy<1)*np.clip((1-yy)/.12,0,1)*np.clip(yy/.05,0,1); core=np.exp(-(q/.62)**2.2)*np.clip((.86-yy)/.35,0,1)*np.clip((yy-.10)/.2,0,1); base=np.exp(-(q/1.1)**2)*np.exp(-((yy-.07)/.075)**2)
+    c=body[...,None]*np.array([.16,.56,1.25],np.float32)+core[...,None]*np.array([.72,.78,.55],np.float32)+base[...,None]*np.array([.42,.10,-.25],np.float32); return np.maximum(c,0),np.clip(body*.85+core*.4,0,1)
 def put(img,sp,al,x,y,zv,Z,glow):
     n,w=al.shape; x0=int(round(x-w/2)); y0=int(round(y-n)); H,W=img.shape[:2]; a,b=max(0,x0),max(0,y0); c,d=min(W,x0+w),min(H,y0+n)
     if a>=c or b>=d: return
-    s=sp[b-y0:d-y0,a-x0:c-x0]; m=al[b-y0:d-y0,a-x0:c-x0]*(Z[b:d,a:c]>zv*.985); m=m[...,None]; vis=float(m.mean())
-    img[b:d,a:c]=img[b:d,a:c]*(1-m*.92)+s*(m>0)*np.minimum(1,m*1.2); glow[b:d,a:c]+=s*m
+    ok=(Z[b:d,a:c]>zv*.985)[...,None]; s=sp[b-y0:d-y0,a-x0:c-x0]*ok; m=al[b-y0:d-y0,a-x0:c-x0][...,None]*ok
+    img[b:d,a:c]=1-(1-np.clip(img[b:d,a:c]*(1-m*.55),0,1))*(1-np.clip(s,0,1)); glow[b:d,a:c]+=s
 def proj(R,C,f,W,H,p): q=R@(np.asarray(p,float)-C); Z=-q[2]; return q[0]/Z*f+W/2,-q[1]/Z*f+H/2,Z
 def flag(img,R,C,f,W,H,t,glow):
     nu,nv=44,20; u=np.linspace(0,1,nu)[None]; v=np.linspace(0,1,nv)[:,None]; L,Hh=9.,5.4; yv=(v-.5)*Hh*(1-u*.30); a=u*.95; ph=u*7-t*3.4+yv*.35
@@ -85,7 +85,7 @@ def frame(n):
         sp,al=flame_sprite(px,t,s_*1.7); coc=(Fm/1000)**2/(N*max(fd-Fm/1000,.01))*abs(Zv-fd)/Zv*1000*(f/Fm)
         if coc>1.5: pad=int(coc*1.5)+2; sp=cv2.copyMakeBorder(sp,pad,pad,pad,pad,cv2.BORDER_CONSTANT); al=cv2.copyMakeBorder(al,pad,pad,pad,pad,cv2.BORDER_CONSTANT); sp=cv2.GaussianBlur(sp,(0,0),coc*.32); al=cv2.GaussianBlur(al,(0,0),coc*.32); v+=pad
         put(img,sp,al,u,v+px*.10,Zv,Z,glow)
-    S=min(H,W)/1080; hi=np.maximum(img-.80,0)*1.3; g4=cv2.resize(hi+glow*1.1,(W//4,H//4),interpolation=cv2.INTER_AREA); b=cv2.GaussianBlur(g4,(0,0),3*S)*.30+cv2.GaussianBlur(g4,(0,0),11*S)*.45+cv2.GaussianBlur(g4,(0,0),38*S)*.75; b=cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)*np.array([.55,.80,1.],np.float32); img=1-(1-np.clip(img,0,1))*(1-np.clip(b,0,.95))
+    S=min(H,W)/1080; hi=np.maximum(img-.80,0)*1.3; g4=cv2.resize(hi+glow*1.5,(W//4,H//4),interpolation=cv2.INTER_AREA); b=cv2.GaussianBlur(g4,(0,0),3*S)*.30+cv2.GaussianBlur(g4,(0,0),11*S)*.55+cv2.GaussianBlur(g4,(0,0),34*S)*1.5; b=cv2.resize(b,(W,H),interpolation=cv2.INTER_LINEAR)*np.array([.55,.80,1.],np.float32); img=1-(1-np.clip(img,0,1))*(1-np.clip(b,0,.95))
     r=np.hypot((xx/W-.5)*min(1.3,W/H*1.2),(yy/H-.5)); vg=1-.42*np.clip((r-.30)/.45,0,1)**2; img=img*vg[...,None]; rs=np.random.default_rng(n); gr=rs.normal(0,1,(H,W)).astype(np.float32); gr=cv2.GaussianBlur(gr,(0,0),.7)*1.6; img=img+(gr*.0085)[...,None]
     return (np.clip(img,0,1)*255+.5).astype(np.uint8)
 frame.C=poses()
