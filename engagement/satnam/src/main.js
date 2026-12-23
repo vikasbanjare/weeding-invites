@@ -24,9 +24,9 @@ async function run(W){
   // touch screens: the picture leans with the finger, then with the phone itself where that is allowed
   addEventListener('touchmove',e=>{const q=e.touches[0];pt(q);m.f=1.4},{passive:true});addEventListener('deviceorientation',e=>{if(e.gamma!=null){m.x=clamp(e.gamma/28,-1,1);m.y=clamp((e.beta-48)/34,-1,1)}},{passive:true});
   /* equal lights: every one starts at its own height */
-  const E=[];{let q=31;const r=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<(coarse?230:330);i++){const b=Math.pow(r(),.8);E.push({x:(r()*2-1)*10.2,y:mix(-110,-65,b),h:.6+Math.pow(r(),1.2)*15,s:r(),d:0,v:0})}}
-  const lights=[];function field(o,dt,v){const eq=ss(4.3,4.68,s),al=ss(4.02,4.2,s)*(1-ss(5.62,5.9,s)*.85),down=ss(4.95,5.3,s);lights.length=0;for(const e of E){const k=ss(0,1,eq*1.5-e.s*.5),lev=mix(1.5,.12,down),z=mix(e.h+Math.sin(o.t*.5+e.s*30)*.3,lev+Math.sin(o.t*.8+e.x*.4+e.y*.2)*.04,k);
-      if(m.f>0&&s<5.05){const p=W.project(e.x,e.y,z+e.d-.72,v),d=Math.hypot((p[0]-m.px)*vw/vh,(p[1]-m.py)*1.15);if(d<.36)e.v+=m.f*(1-d/.36)*dt*120}e.v+=(-e.d*9-e.v*2.4)*dt;e.d+=e.v*dt;const H=Math.max(.1,z+e.d),S=mix(.95,.6,down);lights.push([e.x,e.y,H-.72,S,al,e.s,2],[e.x,e.y,-H-.72,S*1.15,al*.9,e.s,3])}return lights}
+  const E=[];{let q=31;const r=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<(coarse?230:330);i++){const b=Math.pow(r(),1.7);E.push({x:(r()*2-1)*10.2,y:mix(-110,-65,b),h:.6+Math.pow(r(),1.2)*15,s:r(),d:0,v:0})}}
+  const lights=[];function field(o,dt,v){const eq=ss(4.3,4.68,s),al=ss(4.02,4.2,s)*(1-ss(5.62,5.9,s)*.85),down=ss(4.95,5.3,s);lights.length=0;for(const e of E){const k=ss(0,1,eq*1.5-e.s*.5),lev=mix(.75,.1,down),z=mix(e.h+Math.sin(o.t*.5+e.s*30)*.3,lev+Math.sin(o.t*.8+e.x*.4+e.y*.2)*.04,k);
+      if(m.f>0&&s<5.05){const p=W.project(e.x,e.y,z+e.d-.72,v),d=Math.hypot((p[0]-m.px)*vw/vh,(p[1]-m.py)*1.15);if(d<.36)e.v+=m.f*(1-d/.36)*dt*120}e.v+=(-e.d*9-e.v*2.4)*dt;e.d+=e.v*dt;const H=Math.max(.1,z+e.d),S=mix(.95,.6,down),q=Math.min(1,Math.pow(17/(e.y+127),.8));lights.push([e.x,e.y,H-.72,S,al*q,e.s,2],[e.x,e.y,-H-.72,S*1.15,al*.7*q,e.s,3])}return lights}
   const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));let last=performance.now(),t=0,act=-2,ready=false,slow=0,n=0,want2='';
   const ORDER=['river','baba','seven','jnight','jait','mahal','card'];const at=()=>s<1.95?0:s<3?1:s<4?2:s<5?3:s<6?4:s<7?5:6;
   let stock=-1;function load(){const i=at();if(i===stock)return;stock=i;W.keep(ORDER.slice(Math.max(0,i-1),i+3));W.need(ORDER[i]).then(()=>{if(stock===i)ORDER.slice(i+1,i+3).reduce((p,k)=>p.then(()=>stock===i&&W.need(k)),Promise.resolve())})}
@@ -47,7 +47,7 @@ async function run(W){
     const x=(a,b)=>ss(a,b,s);
     if(s<2.1)D('river',{air:air.river(t,lit),u:x(.35,1.9)*.92+.0,lit,chain:true,amb:mix(.8,1,lit),alpha:1});
     if(s>1.9&&s<3.1){const r=x(2.4,2.62);D('baba',{air:air.baba(t,x(2.45,2.65)),u:x(2.05,3)*.95,lit:x(2.3,2.52),chain:true,amb:mix(.035,1,r),alpha:x(1.9,2.06)})}
-    if(s>2.96&&s<4.16)D('seven',{air:air.seven(t,1),u:x(3,4),lamps,amb:1,alpha:x(2.96,3.08)});
+    if(s>2.96&&s<4.16)D('seven',{air:air.seven(t,1),zoom:1+.05*x(3,4),u:.06*x(3,4),lamps,amb:1,alpha:x(2.96,3.08)});
     if(s>4&&s<5.99&&(dawn<.999||s<5.02)){const v=W.J.jnight&&W.view('jnight',x(4.1,5),sway);D('jnight',{air:air.jnight(t,1-dawn),u:x(4.1,5),alpha:x(4,4.14),lights:field(b,last_dt,v),flag,dawn:dawn})}
     if(s>5&&s<6.12&&dawn>.001)D('jait',{u:x(5.35,6.1),alpha:ss(0,1,dawn),lights:s<5.9&&dawn<.98?field(b,0,W.view('jait',x(5.35,6.1),sway)).map(q=>{q=q.slice();q[4]*=1-dawn;return q}):null,flag,dawn});
     if(s>5.96&&s<7.12)D('mahal',{air:air.mahal(t,1),u:x(6,7.1),alpha:x(5.96,6.1)});
@@ -55,7 +55,7 @@ async function run(W){
     return ok}
   let last_dt=0;
   function words(){let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=/top|seven/.test(x.e.className)}}
-    const sh=$('#shade');sh.classList.toggle('t',top);sh.style.opacity=s<.5?0:on;const l=s>3.06&&s<3.97&&W.J.seven;nav.classList.toggle('on',!!l);if(l){const v=W.view('seven',ss(3,4,s),[m.sx,m.sy]);[...nav.children].forEach((b,i)=>{const f=W.J.seven.fl[i],p=W.project(f[0],f[1],f[2],v);b.style.transform=`translate(${Math.round((p[0]*.5+.5)*vw)}px,${Math.round((.5-p[1]*.5)*vh)}px)`})}}
+    const sh=$('#shade');sh.classList.toggle('t',top);sh.style.opacity=s<.5?0:on;const l=s>3.06&&s<3.97&&W.J.seven;nav.classList.toggle('on',!!l);if(l){const v=W.view('seven',.06*ss(3,4,s),[m.sx,m.sy],1+.05*ss(3,4,s));[...nav.children].forEach((b,i)=>{const f=W.J.seven.fl[i],p=W.project(f[0],f[1],f[2],v);b.style.transform=`translate(${Math.round((p[0]*.5+.5)*vw)}px,${Math.round((.5-p[1]*.5)*vh)}px)`})}}
   function tick(now){requestAnimationFrame(tick);if(document.hidden){last=now;return}const dt=last_dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;size();step(dt);load();const ok=paint();words();if(want&&song.volume<.5)song.volume=Math.min(.5,song.volume+dt*.2);
     if(!ready&&ok){ready=true;root.classList.add('on')}
     if(ready){slow=slow*.95+dt*.05;if(++n>80&&slow>.027&&dpr>.75){dpr=Math.max(.75,dpr*.8);vw=0;n=0;slow=0}}}
