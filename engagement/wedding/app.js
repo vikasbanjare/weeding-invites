@@ -3,7 +3,7 @@ const W={music:'music.mp3',start:'2027-01-31T17:00:00+05:30',mapMain:'Malik Mang
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,60);
 document.querySelectorAll('[data-paint]').forEach(e=>{const p=Paint.mount(e,e.dataset.paint);e.paint=p;p.live=e.dataset.paint==='cover'});
 (function loop(n){Paint.draw(n/1000);requestAnimationFrame(loop)})(0);
-if(to){$('dear').textContent=`Dear ${to}`}
+if(to){$('dear').textContent=`Dear ${to}`;$('walk').href+='?to='+encodeURIComponent(to)}
 /* reveal once, animate only what is on screen */
 function watch(){document.querySelectorAll('[data-see]').forEach(el=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){el.classList.add('in');o.disconnect()}}),{threshold:+el.dataset.see});o.observe(el)});
  const live=new IntersectionObserver(es=>es.forEach(e=>{e.target.querySelector('.art').paint.live=e.isIntersecting}));document.querySelectorAll('.world').forEach(w=>live.observe(w))}

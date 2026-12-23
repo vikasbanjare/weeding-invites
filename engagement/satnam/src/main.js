@@ -1,3 +1,4 @@
+import {createSound} from './sound.js';
 import {createPhoto,clamp,ss,mix} from './photo.js';
 const $=q=>document.querySelector(q),root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches;
 const LEN=[1,1.8,2.6,4.2,2,2.6,1.7,1.5],N=LEN.length,SUM=LEN.reduce((a,b)=>a+b),way=$('#way'),says=[...document.querySelectorAll('.say')].map(e=>({e,at:e.dataset.at.split(' ').map(Number),v:-1}));
@@ -8,11 +9,12 @@ async function run(W){
   const size=()=>{const w=innerWidth,h=$('#world').clientHeight;if(w===vw&&h===vh)return sizing;vw=w;vh=h;return sizing=W.size(w,h,dpr)};await size();addEventListener('resize',size);
   const total=()=>root.scrollHeight-innerHeight,toS=y=>{let p=clamp(y/total())*SUM,i=0;while(i<N-1&&p>LEN[i]){p-=LEN[i];i++}return i+clamp(p/LEN[i])},toY=s=>{const i=Math.min(N-1,Math.floor(s));let p=0;for(let k=0;k<i;k++)p+=LEN[k];return(p+(s-i)*LEN[i])/SUM*total()};
   const go=s=>scrollTo({top:toY(s),behavior:still?'auto':'smooth'});
-  const song=$('#song'),snd=$('#sound');let want=false;const play=on=>{want=on;snd.setAttribute('aria-pressed',on);if(on){song.volume=0;song.play().catch(()=>play(false))}else song.pause()};snd.onclick=()=>play(!want);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause();else if(want)song.play().catch(()=>{})});
+  const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){$('#dear').textContent=`For ${guest}`;open_.href+='&to='+encodeURIComponent(guest)}
+  const song=$('#song'),snd=$('#sound');let want=false;const play=on=>{want=on;snd.setAttribute('aria-pressed',on);if(on){song.volume=0;song.play().catch(()=>play(false));fx.start()}else{song.pause();fx.stop()}};snd.onclick=()=>play(!want);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){song.pause();fx.stop()}else if(want){song.play().catch(()=>{});fx.start()}});
   let litT=0,lit=0,flagT=0,flag=0,dawn=0,s=0,shrine=0,wait=0,left=false,armed=true;const lamps=Array(7).fill(0),m={x:0,y:0,sx:0,sy:0,px:0,py:-9,f:0};
-  $('#light').onclick=()=>{litT=1;play(true);setTimeout(()=>go(1.45),still?0:1800)};
-  $('#flag').onclick=e=>{flagT=1;e.currentTarget.textContent='The flag is flying';e.currentTarget.disabled=true};
+  $('#light').onclick=()=>{litT=1;play(true);fx.flame();fx.bell(0);setTimeout(()=>go(1.45),still?0:1800)};
+  $('#flag').onclick=e=>{flagT=1;fx.bell(7,1.2);e.currentTarget.textContent='The flag is flying';e.currentTarget.disabled=true};
   $('#again').onclick=()=>{flagT=0;const b=$('#flag');b.disabled=false;b.textContent='Raise the white flag';go(0)};
   const leave=()=>{if(left)return;left=true;root.classList.add('leaving');setTimeout(()=>location.href=open_.href,still?50:850)};open_.onclick=e=>{e.preventDefault();leave()};
   // coming back from the invitation must not throw the visitor straight into it again
@@ -28,19 +30,28 @@ async function run(W){
   const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));let last=performance.now(),t=0,act=-2,ready=false,slow=0,n=0,want2='';
   const ORDER=['river','baba','seven','jnight','jait','mahal','card'];const at=()=>s<1.95?0:s<3?1:s<4?2:s<5?3:s<6?4:s<7?5:6;
   let stock=-1;function load(){const i=at();if(i===stock)return;stock=i;W.keep(ORDER.slice(Math.max(0,i-1),i+3));W.need(ORDER[i]).then(()=>{if(stock===i)ORDER.slice(i+1,i+3).reduce((p,k)=>p.then(()=>stock===i&&W.need(k)),Promise.resolve())})}
-  function step(dt){const g=toS(scrollY);s=still?g:damp(s,g,4,dt);if(g>.25)litT=1;lit=damp(lit,litT,.9,dt);const a=s<3.04||s>4?-1:Math.min(6,Math.floor((s-LS(0)+.03)/.122));for(let i=0;i<7;i++)lamps[i]=damp(lamps[i],s>=4||a>=i?1:0,3.2,dt);if(a!==act){act=a;teach.forEach((d,i)=>d.classList.toggle('now',i===Math.max(0,a)))}
+  /* air: mist on the water, fireflies, incense and dust */
+  const A=[];{let q=77;const r=()=>(q=q*48271%2147483647)/2147483647;for(let i=0;i<64;i++)A.push([r(),r(),r(),r()])}
+  const air={river:(t,k)=>{const o=[];for(let i=0;i<9;i++){const a=A[i];o.push([mix(-7,8,(a[0]+t*.004)%1),mix(3.5,8.5,a[1]),.28+a[2]*.25,1.6+a[3]*1.5,.5,a[2],4])}for(let i=9;i<44;i++){const a=A[i];o.push([mix(-6,7,a[0])+Math.sin(t*.4+a[3]*50)*.5,mix(1.5,11,a[1])+Math.cos(t*.33+a[2]*40)*.4,.25+a[2]*1.9+Math.sin(t*.7+a[3]*90)*.2,.13,Math.pow(.5+.5*Math.sin(t*(1+a[3]*1.4)+a[0]*80),3)*k,a[3],5])}return o},
+    seven:(t,k)=>{const o=[];for(let i=0;i<8;i++){const a=A[i];o.push([mix(-5,5,(a[0]+t*.005)%1),mix(2.4,6.6,a[1]),.2+a[2]*.2,1.3+a[3]*1.2,.42,a[2],4])}for(let i=9;i<30;i++){const a=A[i];o.push([mix(-4,4,a[0])+Math.sin(t*.4+a[3]*50)*.5,mix(2,10,a[1]),.25+a[2]*1.7,.12,Math.pow(.5+.5*Math.sin(t*(1+a[3]*1.4)+a[0]*80),3)*k,a[3],5])}return o},
+    baba:(t,k)=>{const o=[];for(const X of[-1.62,1.62])for(let i=0;i<9;i++){const p=(i/9+t*.05)%1;o.push([X+Math.sin(p*5+t*.5+X)*.09*p*2,-1.0+Math.cos(p*4+t*.3)*.05,.72+p*2.3,.09+p*.5,.55*Math.sin(p*3.14)*k,(i*.37)%1,4])}for(let i=0;i<40;i++){const a=A[i];o.push([mix(-1.6,1.6,a[0])+Math.sin(t*.2+a[3]*30)*.2,mix(-2.6,-.6,a[1]),(a[2]*3.4+t*.035*(1+a[3]))%3.4+.4,.018+a[3]*.012,.5*k*(.5+.5*Math.sin(t*.9+a[0]*50)),a[3],5])}return o},
+    jnight:(t,k)=>{const o=[];for(let i=0;i<10;i++){const a=A[i];o.push([mix(-46,46,(a[0]+t*.003)%1),mix(-64,-44,a[1]),.6+a[2]*1.6,9+a[3]*8,.34*k,a[2],4])}return o},
+    mahal:(t,k)=>{const o=[];for(let i=0;i<34;i++){const a=A[i];o.push([mix(-8,8,a[0])+Math.sin(t*.3+a[3]*30)*.4,mix(-24,-5,a[1]),(a[2]*7+t*.12*(1+a[3]))%7+.2,.09,.45*k*(.5+.5*Math.sin(t*.8+a[0]*50)),a[3],5])}return o},
+    card:(t,k)=>{const o=[];for(let i=0;i<30;i++){const a=A[i];o.push([mix(-.9,.9,a[0])+Math.sin(t*.25+a[3]*30)*.05,mix(-.9,.5,a[1]),(a[2]*1.4+t*.02*(1+a[3]))%1.4,.010+a[3]*.012,.5*k*(.5+.5*Math.sin(t*.9+a[0]*50)),a[3],5])}return o}};
+  function step(dt){const g=toS(scrollY);s=still?g:damp(s,g,4,dt);if(g>.25)litT=1;lit=damp(lit,litT,.9,dt);const a=s<3.04||s>4?-1:Math.min(6,Math.floor((s-LS(0)+.03)/.122));for(let i=0;i<7;i++)lamps[i]=damp(lamps[i],s>=4||a>=i?1:0,3.2,dt);if(a!==act){if(a>act&&a>=0){fx.bell(a);fx.flame()}act=a;teach.forEach((d,i)=>d.classList.toggle('now',i===Math.max(0,a)))}
     flag=damp(flag,Math.max(flagT,ss(5.72,5.9,s)),.8,dt);dawn=damp(dawn,flag>.35&&s>5?1:s<5?0:dawn,.85,dt);m.f=Math.max(0,m.f-dt*1.6);const k=still?0:1;m.sx=damp(m.sx,m.x*k,2.2,dt);m.sy=damp(m.sy,m.y*k,2.2,dt);
+    if(want)fx.set(s<2?1-.6*ss(1.2,2,s):s<3?.12:s<5?.9:s<6?.6:.35,s<2?1:s<3?.25:s<5?.8:.8*(1-dawn),s>5&&s<6?1:.3);
     // the invitation opens by itself once the journey is complete
     if(g<7.5)armed=true;const end=armed&&!left&&g>7.93&&s>7.8;wait=end?wait+dt/2.6:Math.max(0,wait-dt*2);open_.style.setProperty('--p',clamp(wait));if(wait>=1)leave()}
   function paint(){const sway=[m.sx,m.sy],b={t,sway};W.begin();let ok=true;const D=(k,o)=>{const r=W.scene(k,{...b,...o});ok=ok&&r;return r};
     const x=(a,b)=>ss(a,b,s);
-    if(s<2.1)D('river',{u:x(.35,1.9)*.92+.0,lit,chain:true,amb:mix(.8,1,lit),alpha:1});
-    if(s>1.9&&s<3.1){const r=x(2.4,2.62);D('baba',{u:x(2.05,3)*.95,lit:x(2.3,2.52),chain:true,amb:mix(.035,1,r),alpha:x(1.9,2.06)})}
-    if(s>2.96&&s<4.16)D('seven',{u:x(3,4),lamps,amb:1,alpha:x(2.96,3.08)});
-    if(s>4&&s<5.99&&(dawn<.999||s<5.02)){const v=W.J.jnight&&W.view('jnight',x(4.1,5),sway);D('jnight',{u:x(4.1,5),alpha:x(4,4.14),lights:field(b,last_dt,v),flag,dawn:dawn})}
+    if(s<2.1)D('river',{air:air.river(t,lit),u:x(.35,1.9)*.92+.0,lit,chain:true,amb:mix(.8,1,lit),alpha:1});
+    if(s>1.9&&s<3.1){const r=x(2.4,2.62);D('baba',{air:air.baba(t,x(2.45,2.65)),u:x(2.05,3)*.95,lit:x(2.3,2.52),chain:true,amb:mix(.035,1,r),alpha:x(1.9,2.06)})}
+    if(s>2.96&&s<4.16)D('seven',{air:air.seven(t,1),u:x(3,4),lamps,amb:1,alpha:x(2.96,3.08)});
+    if(s>4&&s<5.99&&(dawn<.999||s<5.02)){const v=W.J.jnight&&W.view('jnight',x(4.1,5),sway);D('jnight',{air:air.jnight(t,1-dawn),u:x(4.1,5),alpha:x(4,4.14),lights:field(b,last_dt,v),flag,dawn:dawn})}
     if(s>5&&s<6.12&&dawn>.001)D('jait',{u:x(5.35,6.1),alpha:ss(0,1,dawn),lights:s<5.9&&dawn<.98?field(b,0,W.view('jait',x(5.35,6.1),sway)).map(q=>{q=q.slice();q[4]*=1-dawn;return q}):null,flag,dawn});
-    if(s>5.96&&s<7.12)D('mahal',{u:x(6,7.1),alpha:x(5.96,6.1)});
-    if(s>6.95)D('card',{u:x(7,7.95),alpha:x(6.95,7.1),zoom:1+ss(0,1,wait)*.05+(left?.12:0)});
+    if(s>5.96&&s<7.12)D('mahal',{air:air.mahal(t,1),u:x(6,7.1),alpha:x(5.96,6.1)});
+    if(s>6.95)D('card',{air:air.card(t,1),u:x(7,7.95),alpha:x(6.95,7.1),zoom:1+ss(0,1,wait)*.05+(left?.12:0)});
     return ok}
   let last_dt=0;
   function words(){let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=/top|seven/.test(x.e.className)}}

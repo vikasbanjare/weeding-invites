@@ -28,14 +28,14 @@ void main(){float z=dp(p),a=dp(p+vec2(cell.x,0.)),b=dp(p-vec2(cell.x,0.)),c=dp(p
 const FS0=HEAD+`in float iz;in float tear;out vec4 o;void main(){float z=1./iz;float g=gl_FragCoord.z;gl_FragDepth=tear>.02?.5+.5*g:.5*g;float v=clamp(sqrt(iz*.04),0.,.99999);vec3 e=fract(v*vec3(1.,255.,65025.));e-=e.yzz*vec3(1./255.,1./255.,0.);o=vec4(e,1.);}`;
 /* flames, their glow, and free lights: instanced sprites. a: x y z size, b: light seed kind(0 flame 1 glow 2 light 3 mirrored light) */
 const VS2=HEAD+`in vec2 p;in vec4 a;in vec3 b;uniform sampler2D dA;uniform vec3 CA;uniform mat3 RA;uniform vec2 rA;uniform float asp;out vec2 u;out vec3 v;out float vis;
-void main(){u=p;v=b;vec3 q=R*(a.xyz-C);float z=-q.z;vec2 s=b.z<.5?vec2(.34,.66):b.z<1.5?vec2(5.6):b.z<2.5?vec2(1.):vec2(.55,2.6);vec2 o=p*s*a.w;if(b.z<.5)o.y+=.60*a.w;else if(b.z<1.5)o.y+=.5*a.w;
- vec3 k=RA*(a.xyz+vec3(0.,0.,a.w*.4)-CA);vec2 w=vec2(k.x/asp,k.y)/-k.z*F+.5;float i=textureLod(dA,clamp(w,.001,.999),0.).r;float ds=1./(rA.x+i*i*(rA.y-rA.x));vis=(b.z>1.5||ds>-k.z*.965)?1.:0.;if(z<.05)vis=0.;
+void main(){u=p;v=b;vec3 q=R*(a.xyz-C);float z=-q.z;vec2 s=b.z<.5?vec2(.34,.66):b.z<1.5?vec2(5.6):b.z<2.5?vec2(1.):b.z<3.5?vec2(.55,2.6):b.z<4.5?vec2(1.,.55):vec2(1.);vec2 o=p*s*a.w;if(b.z<.5)o.y+=.60*a.w;else if(b.z<1.5)o.y+=.5*a.w;
+ vec3 k=RA*(a.xyz+vec3(0.,0.,a.w*.4)-CA);vec2 w=vec2(k.x/asp,k.y)/-k.z*F+.5;float i=textureLod(dA,clamp(w,.001,.999),0.).r;float ds=1./(rA.x+i*i*(rA.y-rA.x));vis=((b.z>1.5&&b.z<3.5)||ds>-k.z*.965)?1.:0.;if(z<.05)vis=0.;
  gl_Position=vis<.5?vec4(2.,2.,0.,1.):vec4((q.xy+o)*F/fit,0.,z);}`;
 const FS2=HEAD+`in vec2 u;in vec3 v;in float vis;out vec4 o;uniform float alpha;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){float L=v.x,s=v.y;vec3 c;
  if(v.z<.5){float y=u.y*.5+.5,H=.8*(.35+.65*min(L,1.))*(1.+.1*(n(vec2(t*3.,s*9.))-.5)),Y=y/H;float sw=((n(vec2(s*7.,t*1.6-y))-.5)*.9+.14*sin(y*5.-t*9.+s*40.))*y*y;float r=.88*pow(clamp(Y,0.,1.),.5)*pow(clamp(1.-Y,0.,1.),.72)+.001;float q=abs(u.x-sw)/r;float b=exp(-pow(q,2.6)*1.25)*clamp((1.-Y)/.12,0.,1.)*clamp(Y/.05,0.,1.),k=exp(-pow(q/.62,2.2))*clamp((.86-Y)/.35,0.,1.)*clamp((Y-.1)/.2,0.,1.),bl=exp(-q*q*.8)*exp(-pow((Y-.07)/.075,2.));c=b*vec3(1.25,.56,.16)+k*vec3(.55,.78,.72)+bl*vec3(-.25,.1,.42);c*=smoothstep(.02,.3,L);}
- else{float d=length(u);if(d>1.)discard;if(v.z<1.5)c=vec3(1.,.46,.13)*pow(1.-d,3.2)*.42*L*(1.+.14*sin(t*8.+s*30.));else{float f=.85+.15*sin(t*(2.+s*3.)+s*40.);if(v.z<2.5)c=(vec3(1.3,1.05,.7)*smoothstep(.17,.02,d)+vec3(1.,.48,.14)*pow(1.-d,3.4)*.8)*L*f;else c=vec3(1.,.55,.2)*pow(1.-d,2.)*.34*L*f;}}
+ else{float d=length(u);if(d>1.)discard;if(v.z>4.5)c=vec3(1.,.80,.42)*(smoothstep(.35,.0,d)+.35*pow(1.-d,3.))*L;else if(v.z>3.5){float f=n(u*1.7+vec2(s*40.+t*.05,s*17.))*.6+n(u*3.7-vec2(t*.07,s*9.))*.4;c=vec3(.52,.60,.78)*pow(1.-d,1.6)*smoothstep(.25,.85,f)*.16*L;if(L>.0&&s<0.)c*=1.;}else if(v.z<1.5)c=vec3(1.,.46,.13)*pow(1.-d,3.2)*.42*L*(1.+.14*sin(t*8.+s*30.));else{float f=.85+.15*sin(t*(2.+s*3.)+s*40.);if(v.z<2.5)c=(vec3(1.3,1.05,.7)*smoothstep(.17,.02,d)+vec3(1.,.48,.14)*pow(1.-d,3.4)*.8)*L*f;else c=vec3(1.,.55,.2)*pow(1.-d,2.)*.34*L*f;}}
  o=vec4(max(c,0.)*alpha,0.);}`;
 const VS3=HEAD+`in vec3 a;in vec3 b;out vec3 c;void main(){vec3 q=R*(a-C);c=b;gl_Position=vec4(q.xy*F/fit,0.,-q.z);}`,FS3=HEAD+`in vec3 c;out vec4 o;uniform float alpha;void main(){o=vec4(c*alpha,alpha);}`;
 
@@ -80,7 +80,7 @@ export async function createPhoto(canvas,base){
     gl.bindVertexArray(va);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     if(o.flag!=null)drawFlag(v,t,al,o.flag,o.dawn);
     let n=0;const put=(x,y,z,s,l,sd,k)=>{if(l>.01&&n<MAX)id.set([x,y,z,s,l,sd,k],n++*7)};
-    sc.fl.forEach((f,i)=>{const l=sv?(o.lamps?o.lamps[i]:1):(o.lit??1)*(o.chain?ss(i*.09,i*.09+.35,o.lit):1);put(f[0],f[1],f[2],f[3],l,(i*.37+.11)%1,0);put(f[0],f[1],f[2],f[3],l,(i*.37+.11)%1,1)});if(o.lights)for(const q of o.lights)put(...q);
+    sc.fl.forEach((f,i)=>{const l=sv?(o.lamps?o.lamps[i]:1):(o.lit??1)*(o.chain?ss(i*.09,i*.09+.35,o.lit):1);put(f[0],f[1],f[2],f[3],l,(i*.37+.11)%1,0);put(f[0],f[1],f[2],f[3],l,(i*.37+.11)%1,1)});if(o.lights)for(const q of o.lights)put(...q);if(o.air)for(const q of o.air)put(...q);
     if(n){uni(Q,v,t,al);bind(Q,'dA',1,g(m<.5?a:b,'d'));const k=m<.5?a:b;gl.uniform3fv(Q.u.CA,c.pos(k));gl.uniformMatrix3fv(Q.u.RA,false,rowsOf(k.M));gl.uniform2f(Q.u.rA,k.a,k.b);gl.uniform1f(Q.u.asp,sc.A);gl.bindVertexArray(vb);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,id.subarray(0,n*7));gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}
     cur=v;return true}
   function drawFlag(v,t,al,up,dawn){if(up<.01)return;const pt=[],cl=[];for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const u=i/(NU-1),q=(j/(NV-1)-.5)*5.4*(1-u*.3),a=u*.95,ph=u*7-t*3.4+q*.35,s=ss(0,.12,up);pt.push([(u*9*.94)*s+.1,(Math.sin(ph)*.95+Math.sin(u*13-t*5.1)*.3)*a,82+mix(-7,2.6,up)+q*s+Math.sin(u*5-t*2.7)*.35*a-u*u*.8]);const l=.5+.5*Math.cos(ph),d=dawn;cl.push([mix(.34+.1*l,.70+.30*l,d),mix(.38+.1*l,.66+.29*l,d),mix(.50+.12*l,.66+.22*l,d)])}
