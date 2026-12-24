@@ -35,9 +35,9 @@ async function run(W){
   addEventListener('click',e=>{if(e.target.closest('button,a')||s>.4||litT)return;pt(e);if(wick()<.24)kindle()});
   addEventListener('pointerdown',e=>{pt(e);touched=true;hand=0;if(now&&now[0]==='river'&&!e.target.closest('button,a')){const d=S.water(m.px,m.py,now[1]);if(d<9){const w=W.place(m.px,m.py,d,now[1]);S.ring(w[0],w[1],1);fx.drop&&fx.drop()}}},{passive:true});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse=touched=true;hand=0;document.body.style.cursor=!litT&&s<.4&&wick()<.24?'pointer':''}},{passive:true});addEventListener('touchmove',()=>{hand=0},{passive:true});
-  /* the way on: shown whenever the page rests, and it walks to the next place when it is touched */
+  /* the way on: always in sight, it calls louder when the page rests, and it walks to the next place when it is touched */
   const down=$('#down'),STOPS=[1.42,2.2,2.72,3.15,3.27,3.39,3.51,3.63,3.75,3.88,4.5,5.5,6.45,7.97];let rest=0,was=-1;down.onclick=()=>{if(S.phase!=='lit'&&!litT)return kindle();const to=STOPS.find(k=>k>toS(scrollY)+.04);if(to)go(to)};
-  const beckon=dt=>{rest=Math.abs(scrollY-was)>2||ride||follow?0:rest+dt;was=scrollY;down.classList.toggle('on',rest>(s<.3?3.2:1.3)&&s<7.4&&(s>.3||!litT))};
+  const beckon=dt=>{rest=Math.abs(scrollY-was)>2||ride||follow?0:rest+dt;was=scrollY;down.classList.toggle('on',s<7.5&&(s>.3||!litT&&t>2.5));down.classList.toggle('call',rest>(s<.3?6:3.5))};
   $('#flag').onclick=e=>{flagT=1;fx.bell(7,1.2);e.currentTarget.textContent=SAY[lang].up;e.currentTarget.disabled=true};
   $('#again').onclick=()=>{flagT=0;const b=$('#flag');b.disabled=false;b.textContent=SAY[lang].raise;fresh=true;go(0)};
   const leave=()=>{if(left)return;left=true;root.classList.add('leaving');setTimeout(()=>location.href=open_.href,still?50:850)};open_.onclick=e=>{e.preventDefault();leave()};
