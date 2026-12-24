@@ -7,7 +7,7 @@ Lang.start(to);
 /* reveal once, animate only what is on screen */
 function watch(){document.querySelectorAll('[data-see]').forEach(el=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){el.classList.add('in');o.disconnect()}}),{threshold:+el.dataset.see});o.observe(el)});
  const live=new IntersectionObserver(es=>es.forEach(e=>{e.target.querySelector('.art').paint.live=e.isIntersecting}));document.querySelectorAll('.world').forEach(w=>live.observe(w))}
-function enter(){document.body.classList.remove('locked');scrollTo(0,0);if(W.music)song.play().then(()=>$('music').classList.remove('off')).catch(()=>addEventListener('pointerdown',function f(e){removeEventListener('pointerdown',f);if(!e.target.closest('#music'))song.play().then(()=>$('music').classList.remove('off')).catch(()=>{})}));setTimeout(watch,500);setTimeout(()=>{$('cover').hidden=true;document.querySelector('#cover .art').paint.live=false},1600)}
+function enter(){document.body.classList.remove('locked');scrollTo(0,0);sing();setTimeout(watch,500);setTimeout(()=>{$('cover').hidden=true;document.querySelector('#cover .art').paint.live=false},1600)}
 $('enter').addEventListener('click',()=>{$('cover').classList.add('gone');enter()});
 /* arriving from the Guru Ghasidas Baba page: the doors swing open straight into the invitation */
 if(q.get('open')==='1'){$('cover').hidden=true;history.replaceState(null,'',location.pathname+Lang.query(to));addEventListener('load',()=>setTimeout(()=>openDoors(enter),350))}
@@ -20,4 +20,9 @@ const map=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompone
 /* countdown */
 (function tick(){const ms=new Date(W.start)-Date.now();if(ms<=0){$('cLabel').textContent=Lang.say('begun');$('nums').hidden=true;return}const s=Math.floor(ms/1000);$('cd-d').textContent=Math.floor(s/86400);$('cd-h').textContent=Math.floor(s%86400/3600);$('cd-m').textContent=Math.floor(s%3600/60);$('cd-s').textContent=s%60;setTimeout(tick,1000)})();
 /* music */
-const song=$('song');if(W.music){$('music').hidden=false}$('music').onclick=()=>{song.paused?song.play():song.pause();$('music').classList.toggle('off',song.paused)};
+/* it starts by itself; where the browser first wants a touch, the very first one starts it. Whoever stops it is left in peace */
+const song=$('song');let quiet=false,on=false;try{quiet=sessionStorage.getItem('quiet')==='1'}catch(e){}
+const GO=['pointerup','touchend','click','keydown'],first=e=>{if(!e.target.closest?.('#music'))sing()},arm=k=>GO.forEach(n=>k?addEventListener(n,first,{capture:true,passive:true}):removeEventListener(n,first,{capture:true})),show=k=>{on=k;$('music').classList.toggle('off',!k)};
+function sing(){if(!W.music||quiet||on)return;if(document.hidden)return document.addEventListener('visibilitychange',sing,{once:true});song.play().then(()=>{if(quiet)return hush();arm(false);show(true)}).catch(()=>arm(true))}
+function hush(){song.pause();show(false);arm(false)}
+if(W.music){$('music').hidden=false;$('music').onclick=()=>{quiet=on;try{sessionStorage.setItem('quiet',quiet?'1':'0')}catch(e){}quiet?hush():sing()};document.addEventListener('visibilitychange',()=>{if(on)document.hidden?song.pause():song.play().catch(()=>{})});sing()}

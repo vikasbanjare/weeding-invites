@@ -21,11 +21,15 @@ async function run(W){
   for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>ride=null,{passive:true});
   const S=createSpark(W,still);
   const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){const u=new URL(open_.href);u.searchParams.set('to',guest);open_.href=u.href}
-  const song=$('#song'),snd=$('#sound');let want=false,fresh=false;const play=on=>{want=on;snd.setAttribute('aria-pressed',on);if(on){song.volume=0;song.play().catch(()=>play(false));fx.start()}else{song.pause();fx.stop()}};snd.onclick=()=>play(!want);
+  const song=$('#song'),snd=$('#sound');let want=false,fresh=false,quiet=false;try{quiet=sessionStorage.getItem('quiet')==='1'}catch(e){}
+  /* the music starts by itself; where the browser first wants a touch, the very first one starts it. Whoever stops it is left in peace */
+  const show=on=>{want=on;snd.setAttribute('aria-pressed',on)},GO=['pointerup','touchend','click','keydown'],first=e=>{if(!e.target.closest?.('#sound'))sing()},arm=on=>GO.forEach(n=>on?addEventListener(n,first,{capture:true,passive:true}):removeEventListener(n,first,{capture:true}));
+  const sing=()=>{if(quiet||want)return;if(document.hidden)return document.addEventListener('visibilitychange',sing,{once:true});song.volume=0;const p=song.play();if(p)p.then(()=>{if(quiet)return hush();arm(false);show(true);fx.start()}).catch(()=>arm(true))},hush=()=>{song.pause();fx.stop();show(false);arm(false)};
+  snd.onclick=()=>{quiet=want;try{sessionStorage.setItem('quiet',quiet?'1':'0')}catch(e){}quiet?hush():sing()};sing();
   document.addEventListener('visibilitychange',()=>{if(document.hidden){song.pause();fx.stop()}else if(want){song.play().catch(()=>{});fx.start()}});
   let now=null,litT=0,lit=0,flagT=0,flag=0,dawn=0,s=0,shrine=0,wait=0,left=false,armed=true;const lamps=Array(7).fill(0),m={x:0,y:0,sx:0,sy:0,px:0,py:-9,f:0};
   let hand=9,mouse=false,touched=false,follow=0;
-  const kindle=()=>{if(!S.dive())return;follow=1;play(true);root.classList.add('lit');fx.flame()};$('#light').onclick=kindle;
+  const kindle=()=>{if(!S.dive())return;follow=1;sing();root.classList.add('lit');fx.flame()};$('#light').onclick=kindle;
   // touch the lamp and it is lit; touch the water and it answers
   const wick=()=>{const v=now&&now[0]==='river'&&now[1];if(!v)return 9;const a=W.project(0,0,.08,v);return Math.hypot((a[0]-m.px)*vw/vh,a[1]-m.py)};
   addEventListener('click',e=>{if(e.target.closest('button,a')||s>.4||litT)return;pt(e);if(wick()<.24)kindle()});
@@ -81,7 +85,7 @@ async function run(W){
     if(s>6.97)D('card',{air:air.card(t,1),petals:true,u:.82+.18*x(7,7.95),alpha:x(6.98,7.1),zoom:1+ss(0,1,wait)*.03+(left?.12:0)});
     return ok}
   let hold=false,last_dt=0,intro=0;
-  function words(){$('#lang').classList.toggle('gone',s>.45&&s<7.5);let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.classList.toggle('in',v>.12);x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=(vw/vh<1.25?/top|seven/:/seven/).test(x.e.className)}}
+  function words(){let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.classList.toggle('in',v>.12);x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=(vw/vh<1.25?/top|seven/:/seven/).test(x.e.className)}}
     const sh=$('#shade');sh.classList.toggle('t',top);sh.style.opacity=s<.5?0:on;const l=s>3.06&&s<3.97&&W.J.seven;nav.classList.toggle('on',!!l);if(l){const v=W.view('seven',.06*ss(3,4,s),[m.sx,m.sy],1+.05*ss(3,4,s));[...nav.children].forEach((b,i)=>{const f=W.J.seven.fl[i],p=W.project(f[0],f[1],f[2],v);b.style.transform=`translate(${Math.round((p[0]*.5+.5)*vw)}px,${Math.round((.5-p[1]*.5)*vh)}px)`})}}
   function tick(now){requestAnimationFrame(tick);if(document.hidden||hold){last=now;return}const dt=last_dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;size();step(dt);load();const ok=paint();words();if(want&&song.volume<.5)song.volume=Math.min(.5,song.volume+dt*.2);
     if(!ready&&ok){ready=true;root.classList.add('on')}

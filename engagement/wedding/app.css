@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{colo
 @media(min-width:820px){.venue .g{grid-template-columns:1fr 1fr;gap:90px}.venue .g>div+div{border-left:1px solid rgba(154,111,39,.45);padding-left:90px}}
 .foot{position:relative;z-index:3;background:var(--paper) var(--sheet);text-align:center;padding-top:clamp(56px,7vw,100px);overflow:hidden}.foot .n{font:400 clamp(28px,2.8vw,40px)/1.35 var(--head);margin-top:12px}.foot .tel{display:flex;gap:10px;justify-content:center;margin:24px 0}.foot .last{font-size:clamp(44px,5vw,76px);color:var(--wine);margin-top:34px;line-height:1.05}
 .foot .pal{width:min(100%,1000px);margin:0 auto;-webkit-mask:linear-gradient(transparent,#000 18%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 18%),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
-#music{position:fixed;right:16px;bottom:16px;z-index:40;width:50px;height:50px;border-radius:50%;background:var(--wine);color:#fff6e4;display:grid;place-items:center}#music .w{display:none}#music.off .w{display:block}
+#music{position:fixed;right:16px;bottom:16px;z-index:56;width:50px;height:50px;border-radius:50%;background:var(--wine);color:#fff6e4;display:grid;place-items:center}#music .w{display:none}#music.off .w{display:block}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 /* short phones and tablets */
 @media(max-height:700px) and (max-aspect-ratio:3/5){.world .say{top:14px}.world .say h2{font-size:min(11vw,6.4svh)}.world .say .sub,.world .say .when{margin-top:.22em;line-height:1.18}.world .say .where{margin-top:.15em}.world .btn{margin-top:7px}}
@@ -81,3 +81,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{colo
 :lang(hi) .venue h3{font-family:'Amita',var(--head);line-height:1.35}:lang(hi) .venue .k{font-size:27px;line-height:1.4}:lang(hi) .foot>p:first-child{font-style:normal!important}:lang(hi) .foot .n{font-size:clamp(24px,2.4vw,34px);line-height:1.5}:lang(hi) .foot .last{font-size:clamp(30px,3.5vw,54px);line-height:1.4;padding:0 20px;text-wrap:balance}
 @media(min-aspect-ratio:1/1){:lang(hi) .lockup h1{font-size:min(7.4vw,12svh)}}@media(min-aspect-ratio:86/100){:lang(hi) .world .say h2{font-size:clamp(38px,3.9vw,78px)}:lang(hi) .world .say.l h2{font-size:clamp(28px,3vw,62px)}:lang(hi) .world .say .sub,:lang(hi) .world .say .when{font-size:clamp(18px,1.5vw,30px)}}
 @media(max-aspect-ratio:1/1){#lang{right:7px;top:7px;min-width:60px;padding:2px 11px 0;font-size:16px}}
+
+/* once the invitation is open, the language button waits beside the music button */
+body:not(.locked) #lang{position:fixed;top:auto;right:76px;bottom:19px;box-shadow:0 2px 10px rgba(74,15,31,.18)}
