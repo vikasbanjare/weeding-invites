@@ -53,13 +53,29 @@ def face(k):
     if k not in FACE:
         z=np.load(f'{KF}/{k:04d}.npz'); c=cv2.imread(f'{KF}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; FACE[k]=(air(c,z['z'],SC).astype(np.float32),None,None,z['M'],float(z['F']))
     return FACE[k]
+def truemotion(p,q):
+    """how every pixel of a solid scene moves from one view to the next, from its depth"""
+    H,W=p[1].shape; Rp,Rq=p[3][:3,:3],q[3][:3,:3]; Cp,Cq=[-m[:3,:3].T@m[:3,3] for m in(p[3],q[3])]; _,_,d=rays(H,W,p[4],Rp); X=(Cp+d*p[1][...,None]-Cq)@Rq.T; Z=np.maximum(-X[...,2],.01); yy,xx=np.mgrid[0:H,0:W]; return np.dstack([X[...,0]/Z*q[4]+W/2-.5-xx,-X[...,1]/Z*q[4]+H/2-.5-yy]).astype(np.float32)
 def between(ka,kb,T,f,g,ox=0,oy=0):
     """the real background at an in-between moment: two neighbouring renders follow their measured motion"""
     a,b=key(ka)[0],key(kb)[0]; H,W=a.shape[:2]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); s=f/g; X=((xx+.5-W/2)*s+W/2-.5+ox).astype(np.float32); Y=((yy+.5-H/2)*s+H/2-.5+oy).astype(np.float32)
     if (ka,kb) not in FLOW:
         FLOW.clear(); G=lambda c:(np.clip(c,0,1).mean(-1)**.45*255).astype(np.uint8); d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1); FLOW[ka,kb]=[cv2.GaussianBlur(d.calc(p,q,None),(0,0),3) for p,q in((G(a),G(b)),(G(b),G(a)))]
-    ab,ba=[cv2.remap(q,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for q in FLOW[ka,kb]]
-    return cv2.remap(a,X-T*ab[...,0],Y-T*ab[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*(1-T)+cv2.remap(b,X-(1-T)*ba[...,0],Y-(1-T)*ba[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*T
+        if DENSE: # repeating ornaments fool the measurement, so it may only refine the true motion, never leave it
+            for i,(p,q) in enumerate(((key(ka),key(kb)),(key(kb),key(ka)))):
+                t=truemotion(p,q); m=FLOW[ka,kb][i]; w=np.hypot(*np.moveaxis(m-t,-1,0))>1.2; n=9
+                if SC!='baba': # leaves and water: only solid things whose true motion clearly fits the picture better
+                    G=lambda c:np.clip(c,0,1).mean(-1).astype(np.float32); at=lambda v:np.abs(cv2.remap(G(q[0]),(xx+v[...,0]).astype(np.float32),(yy+v[...,1]).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)-G(p[0])); w=cv2.morphologyEx((w&(p[7]==0)&(p[1]<2400)&(at(m)>at(t)+.04)).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))); n=13
+                e=cv2.GaussianBlur(cv2.dilate(w.astype(np.float32),np.ones((n,n))),(0,0),3)[...,None]; FLOW[ka,kb][i]=m*(1-e)+t*e
+    seen=lambda u,v:np.clip(np.minimum(np.minimum(u,W-1-u),np.minimum(v,H-1-v))/4+1,0,1) # a view counts only for what is still inside it
+    def origin(F,t):
+        # where was this pixel in that view? follow the motion back from there; what no motion explains was hidden, and that view then does not count
+        u,v=X,Y
+        for _ in range(6): m=cv2.remap(F,u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); u0,v0=u,v; u,v=X-t*m[...,0],Y-t*m[...,1]
+        return u,v,seen(u,v)*np.exp(-np.minimum(np.hypot(u-u0,v-v0)/1.2,6)**2)
+    u1,v1,g1=origin(FLOW[ka,kb][0],T); u2,v2,g2=origin(FLOW[ka,kb][1],1-T)
+    wa,wb=[cv2.GaussianBlur(q.astype(np.float32),(3,3),0) for q in((1-T)*g1+1e-3*(1-T),T*g2+1e-3*T)]; wa,wb=[(q/(wa+wb))[...,None].astype(np.float32) for q in(wa,wb)]
+    return cv2.remap(a,u1,v1,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*wa+cv2.remap(b,u2,v2,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*wb
 def key(k):
     if k not in D:
         z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=pillars(c,z['z'],z['M'],float(z['F'])) if SC=='mahal' else c; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; near=cv2.erode(Z_,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(EDGE,EDGE))) if EDGE else Z_; Z_=np.where((w_>0)|(near>Z_*.97),Z_,near).astype(np.float32); D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),None,None)
@@ -160,8 +176,9 @@ def frame(n):
     if fd is None: fd=float(np.linalg.norm(C-(np.array([0,-.1,1.75]) if SC=='baba' else np.array([0,.12,.5]))))-.03
     for s_,(x,y,z,h) in enumerate(FL):
         u,v,Zv=proj(R,C,g,W,H,(x,y,z))
-        if Zv<.1 or not(-60<u<W+60 and -60<v<H+90): continue
+        if Zv<.1: continue
         px=h*g/Zv
+        if not(-60-px<u<W+60+px and -60<v<H+90+px*1.6): continue
         if px<2.2: 
             if 0<=int(u)<W and 0<=int(v-1)<H and Z[int(v-1),int(u)]>Zv*.985: cv2.circle(img,(int(u*8),int((v-px/2)*8)),int(px*4),(.35,.72,1.),-1,cv2.LINE_AA,3); cv2.circle(glow,(int(u),int(v-px/2)),1,(.3,.6,1.),-1)
             continue
