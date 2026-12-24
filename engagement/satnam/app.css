@@ -69,3 +69,6 @@ body:before{content:"";position:fixed;left:50%;top:44%;width:14px;height:14px;ma
 @media(max-aspect-ratio:5/4) and (min-height:521px){.say.top.royal{top:max(76px,calc(env(safe-area-inset-top) + 72px))}}
 @media(max-aspect-ratio:5/4) and (min-height:521px){.say.top.royal{top:max(70px,calc(env(safe-area-inset-top) + 66px))}.say.top.royal p{font-size:.98em;line-height:1.28}.say.top.royal h2,:lang(hi) .say.top.royal h2{font-size:clamp(30px,8.6vw,42px);margin-top:0}}
 .flat #sound,.flat #down{display:none}
+
+/* when the guest stops, the sign lights up and beckons */
+#down{transition:opacity .6s,transform .6s,visibility .6s,background .5s,color .5s,box-shadow .5s}#down.call{background:var(--flame);border-color:var(--flame);color:#2a1206;box-shadow:0 0 26px 4px rgba(255,190,107,.45)}#down.call i{animation:nod 1.3s ease-in-out infinite}@keyframes nod{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){#down.call i{animation:none}}
