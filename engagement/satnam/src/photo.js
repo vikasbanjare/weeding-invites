@@ -85,7 +85,7 @@ export async function createPhoto(canvas,base){
     const D={river:4,baba:5,seven:4.6,jnight:125,jait:125,mahal:30,card:2.3}[name],ax=sway[0]*am/D,ay=sway[1]*am*.6/D;const r=c.r.map(v=>v.slice());for(let j=0;j<3;j++){r[2][j]=c.r[2][j]+c.r[0][j]*ax-c.r[1][j]*ay;r[0][j]=c.r[0][j]-c.r[2][j]*ax;r[1][j]=c.r[1][j]+c.r[2][j]*ay}
     const A=W/H,z=1/((zoom||1)*1.05),fit=A>sc.A?[sc.A*.5*z*1,sc.A/A*.5*z]:[A*.5*z,.5*z];
     // a wide window would cut the white flag off: look up by as much as is missing there
-    if((name==='jnight'||name==='jait')&&A>sc.A){const g=Math.atan((.5/1.05-fit[1])*.96/sc.F),k=Math.cos(g),q=Math.sin(g),f=r[2].slice(),w=r[1].slice();for(let j=0;j<3;j++){r[2][j]=f[j]*k-w[j]*q;r[1][j]=w[j]*k+f[j]*q}}return{sc,c,C,r,R:col(r),fit,F:sc.F}}
+    if((name==='jnight'||name==='jait')&&A>sc.A){const g=Math.atan((.5/1.05-fit[1])*.66/sc.F),k=Math.cos(g),q=Math.sin(g),f=r[2].slice(),w=r[1].slice();for(let j=0;j<3;j++){r[2][j]=f[j]*k-w[j]*q;r[1][j]=w[j]*k+f[j]*q}}return{sc,c,C,r,R:col(r),fit,F:sc.F}}
   const uni=(p,v,t,al)=>{gl.useProgram(p.p);gl.uniform3fv(p.u.C,v.C);gl.uniformMatrix3fv(p.u.R,false,v.R);gl.uniform1f(p.u.F,v.F);gl.uniform2fv(p.u.fit,v.fit);if(p.u.t)gl.uniform1f(p.u.t,t);if(p.u.alpha)gl.uniform1f(p.u.alpha,al)};
   const bind=(p,n,i,o)=>{if(!p.u[n])return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,o||tex1);gl.uniform1i(p.u[n],i)};
   /* o: {t,u,alpha,amb,lit,lamps,sway,zoom,gain,lights:[[x,y,z,size,l,seed,kind]],flag} -> false while pictures are still on their way */
