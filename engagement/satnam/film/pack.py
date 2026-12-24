@@ -4,7 +4,7 @@ python pack.py <scratch> <web dir> <v|h> [scene ...]"""
 import sys,os,json,glob,numpy as np,cv2; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 SP,W,V=sys.argv[1:4]; SC=sys.argv[4:] or ['river','baba','seven','jnight','jait','mahal','card']; os.makedirs(f'{W}/{V}',exist_ok=True); mp=f'{W}/{V}/scenes.json'; J=json.load(open(mp)) if os.path.exists(mp) else {}
 WAT=dict(jait=(-.72,-16.,11,-150,-62),jnight=(-.72,-16.,11,-150,-62),mahal=(-.10,-1.6,3.4,-34,-7.4),river=(0.,12.5,99,-16,7.4),seven=(0.,12.5,99,-16,7.4)); SKY=('jnight','jait','mahal'); STEP=dict(river=30,baba=48,seven=24,jnight=12,jait=42,mahal=42,card=42); NF=dict(river=120,baba=240,seven=24,jnight=48,jait=210,mahal=210,card=210)
-KEYS=dict(river=[0,10,20,30,45,60,90,120]); SIZE=lambda s:(1080,1920) if V=='v' and s in SKY else (900,1600) if V=='v' else (2304,1296) if s in SKY else (1920,1080); Q=dict(river=80,seven=80,jnight=88,jait=84,mahal=84).get
+KEYS=dict(river=[0,10,20,30,45,60,90,120]); SIZE=lambda s:(960,1706) if V=='v' and s in SKY else (900,1600) if V=='v' else (2304,1296) if s in SKY else (1920,1080); Q=dict(river=80,seven=80,jnight=88,jait=84,mahal=84).get
 r=lambda a,n=5:[round(float(x),n) for x in np.ravel(a)]
 def heal(img,w):
     """spread what is known (w=1) softly over what is not"""
