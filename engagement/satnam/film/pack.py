@@ -4,7 +4,7 @@ python pack.py <scratch> <web dir> <v|h> [scene ...]"""
 import sys,os,json,glob,numpy as np,cv2; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 SP,W,V=sys.argv[1:4]; SC=sys.argv[4:] or ['river','baba','seven','jnight','jait','mahal','card']; os.makedirs(f'{W}/{V}',exist_ok=True); mp=f'{W}/{V}/scenes.json'; J=json.load(open(mp)) if os.path.exists(mp) else {}
 WAT=dict(jait=(-.72,-16.,11,-150,-62),jnight=(-.72,-16.,11,-150,-62),mahal=(-.10,-1.6,3.4,-34,-7.4),river=(0.,12.5,99,-16,7.4),seven=(0.,12.5,99,-16,7.4)); SKY=('jnight','jait','mahal'); STEP=dict(river=30,baba=48,seven=24,jnight=12,jait=42,mahal=42,card=42); NF=dict(river=120,baba=240,seven=24,jnight=48,jait=210,mahal=210,card=210)
-KEYS=dict(river=[0,10,20,30,45,60,90,120]); SIZE=lambda s:(1080,1920) if V=='v' and s in SKY else (900,1600) if V=='v' else (2304,1296) if s in SKY else (1920,1080); Q=dict(river=80,seven=80,jnight=78).get
+KEYS=dict(river=[0,10,20,30,45,60,90,120]); SIZE=lambda s:(1080,1920) if V=='v' and s in SKY else (900,1600) if V=='v' else (2304,1296) if s in SKY else (1920,1080); Q=dict(river=80,seven=80,jnight=88,jait=84,mahal=84).get
 r=lambda a,n=5:[round(float(x),n) for x in np.ravel(a)]
 def heal(img,w):
     """spread what is known (w=1) softly over what is not"""
@@ -30,6 +30,12 @@ for s in SC:
         l0=z['l'].astype(np.float32); l=cv2.resize(np.maximum(cv2.GaussianBlur(l0,(0,0),6),cv2.GaussianBlur(l0,(0,0),1.5)),D,interpolation=cv2.INTER_AREA); wm=np.zeros(D[::-1],np.float32)
         if s in WAT:
             zw,yp,px,y0,y1=WAT[s]; R,t=M[:3,:3],M[:3,3]; C=-R.T@t; yy,xx=np.mgrid[0:D[1],0:D[0]].astype(np.float32); f=F*D[1]/H; dx=(xx+.5-D[0]/2)/f; dy=-(yy+.5-D[1]/2)/f; w=dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]; P=C+w*zr[...,None]; wm=((np.abs(P[...,2]-zw)<.012+.0010*zr)&(np.abs(P[...,0])<px)&(P[...,1]>y0)&(P[...,1]<y1)).astype(np.float32); wm=cv2.erode(wm,np.ones((2,2)))
+            if s in SKY: # a lamp's own reflection stays with its lamp; only far things slide in the mirror
+                far=np.zeros(D[::-1],np.float32)
+                for x_,y_,z_,h_ in json.load(open(f'{d0}/flames_{s}.json')):
+                    s_=h_/.066; q=R@(np.array([x_,y_,2*zw-z_+.02*s_])-C); k=f*s_/max(-q[2],.1)
+                    if q[2]<-.3 and k<4000: u_,v_=q[0]/-q[2]*f+D[0]/2,-q[1]/-q[2]*f+D[1]/2; cv2.ellipse(far,(int(u_*16),int(v_*16)),(int(max(1.5,.105*k)*16),int(max(2.,.115*k)*16)),0,0,360,1.,-1,cv2.LINE_AA,4)
+                wm=wm*(1-far)
             mi=f'{d0}/{n:04d}_i.npz'
             if s in SKY and os.path.exists(mi): wm=cv2.GaussianBlur(wm*(1-cv2.dilate(cv2.resize(np.load(mi)['i'].astype(np.float32),D,interpolation=cv2.INTER_AREA),np.ones((3,3))).clip(0,1)),(0,0),1.)
         g=[cv2.resize(cv2.GaussianBlur(q.astype(np.float32),(0,0),6),D,interpolation=cv2.INTER_AREA) for q in z['g']] if 'g' in z and len(z['g']) else None
@@ -66,5 +72,5 @@ def skies():
         if R.random()>.42+.9*d: continue
         m=min(9.,.16*R.pareto(1.15)+.10); e=78-y/h*84; m*=np.clip((e+1)/16,.0,1); t=R.random(); col=np.array([1.,.93,.86]) if t<.5 else np.array([.78,.92,1.]) if t<.8 else np.array([1.,1.,1.]); r=.55+.16*min(m,3); a,b=int(x),int(y); g=np.exp(-((xx[b-3:b+4,a-3:a+4]-x)**2+(yy[b-3:b+4,a-3:a+4]-y)**2)/(2*r*r)); q=st[b-3:b+4,a-3:a+4]
         if q.shape[:2]==g.shape: q+=g[...,None]*col*m*150
-    c=255*(1-(1-np.clip(c,0,255)/255)*np.exp(-st/210)); cv2.imwrite(f'{W}/sky_jnight.webp',np.clip(c+R.normal(0,.6,(h,w,1)),0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80])
+    c=255*(1-(1-np.clip(c,0,255)/255)*np.exp(-st/210)); cv2.imwrite(f'{W}/sky_jnight.webp',np.clip(c+R.normal(0,.6,(h,w,1)),0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
 if not sys.argv[4:] or 'sky' in os.environ.get('SKIES','sky'): skies()
