@@ -37,7 +37,7 @@ export function createSpark(W,still){
     return hit}
   /* sprites and light for the scene being drawn */
   const R={river:1.0,baba:.8,seven:.75,jnight:13,jait:13,mahal:3.4,card:.17};
-  function draw(name,v){if(p.l<.01||name!==scene)return{list:embers(name,v)};const w=W.place(p.x,p.y,p.D,v),S=p.D*(name==='card'?.17:.36),o=embers(name,v);o.push([...w,S,p.l,1,7]);const h=v.sc.w;if(h&&w[2]>h[0])o.push([w[0],w[1],2*h[0]-w[2],S*.30,p.l*.8,.3,3]);return{list:o,light:{p:w,l:p.l*(name==='card'?1.3:name==='baba'?1.5:phase==='lit'&&name==='river'?.45:.95),r:R[name]}}}
+  function draw(name,v){if(p.l<.01||name!==scene)return{list:embers(name,v)};const w=W.place(p.x,p.y,p.D,v),S=p.D*({card:.12,jnight:.17,jait:.15,mahal:.17,baba:.24}[name]||.34),o=embers(name,v);o.push([...w,S,p.l,name==='river'?1:0,7]);const h=v.sc.w;if(h&&w[2]>h[0])o.push([w[0],w[1],2*h[0]-w[2],S*.30,p.l*.8,.3,3]);return{list:o,light:{p:w,l:p.l*(name==='card'?1.3:name==='baba'?1.5:phase==='lit'&&name==='river'?.45:.95),r:R[name]}}}
   function embers(name,v){if(name!==scene)return[];return E.map(e=>[e.p[0],e.p[1],e.p[2],(e.k>.5?.011:.0062*p.D)*(1+.7*e.s),(1-e.a)*(.6+.4*Math.sin(e.a*30+e.s*60)),e.s,5])}
   return{step,draw,rings,ring,water,p,get phase(){return phase},get wave(){return wave},get rise(){return rise},
     dive(){if(phase==='in'||phase==='idle'){phase='dive';T=0;return true}},skip(){if(phase==='lit')return;phase='lit';T=0;rise=1;wave=1;},reset(){phase='idle';T=0;wave=0;rise=0}}}
