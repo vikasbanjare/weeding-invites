@@ -10,10 +10,10 @@ for s in SC:
     for n in KEYS.get(s) or range(0,NF[s]+1,STEP[s]):
         z=np.load(f'{d0}/{n:04d}.npz'); c=cv2.imread(f'{d0}/{n:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/257; H,Wd=c.shape[:2]; c=air(c/255,z['z'],s)*255; M,F=z['M'],float(z['F'])
         rs=np.random.default_rng(n); c=cv2.resize(c,S,interpolation=cv2.INTER_AREA); c=c+rs.normal(0,.7,c.shape[:2])[...,None]; cv2.imwrite(f'{W}/{V}/{s}{n}.webp',np.clip(c,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,Q(s,76)])
-        Z=depth(z['z'],s); zd=cv2.resize(Z,D,interpolation=cv2.INTER_NEAREST); i=1/zd; a,b=float(i.min()),float(np.percentile(i,99.95)); R_=np.clip((i-a)/(b-a),0,1)**.5*255
+        Z=depth(z['z'],s); zd=cv2.resize(Z,D,interpolation=cv2.INTER_NEAREST); zr=cv2.resize(np.minimum(z['z'],3000.).astype(np.float32),D,interpolation=cv2.INTER_NEAREST); i=1/zd; a,b=float(i.min()),float(np.percentile(i,99.95)); R_=np.clip((i-a)/(b-a),0,1)**.5*255
         l0=z['l'].astype(np.float32); l=cv2.resize(np.maximum(cv2.GaussianBlur(l0,(0,0),6),cv2.GaussianBlur(l0,(0,0),1.5)),D,interpolation=cv2.INTER_AREA); wm=np.zeros(D[::-1],np.float32)
         if s in WAT:
-            zw,yp,px,y0,y1=WAT[s]; R,t=M[:3,:3],M[:3,3]; C=-R.T@t; yy,xx=np.mgrid[0:D[1],0:D[0]].astype(np.float32); f=F*D[1]/H; dx=(xx+.5-D[0]/2)/f; dy=-(yy+.5-D[1]/2)/f; w=dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]; P=C+w*zd[...,None]; wm=((np.abs(P[...,2]-zw)<.006+.0008*zd)&(np.abs(P[...,0])<px)&(P[...,1]>y0)&(P[...,1]<y1)).astype(np.float32); wm=cv2.erode(wm,np.ones((2,2)))
+            zw,yp,px,y0,y1=WAT[s]; R,t=M[:3,:3],M[:3,3]; C=-R.T@t; yy,xx=np.mgrid[0:D[1],0:D[0]].astype(np.float32); f=F*D[1]/H; dx=(xx+.5-D[0]/2)/f; dy=-(yy+.5-D[1]/2)/f; w=dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]; P=C+w*zr[...,None]; wm=((np.abs(P[...,2]-zw)<.012+.0010*zr)&(np.abs(P[...,0])<px)&(P[...,1]>y0)&(P[...,1]<y1)).astype(np.float32); wm=cv2.erode(wm,np.ones((2,2)))
         g=[cv2.resize(cv2.GaussianBlur(q.astype(np.float32),(0,0),6),D,interpolation=cv2.INTER_AREA) for q in z['g']] if 'g' in z and len(z['g']) else None
         if g is not None: l=g[6]; [cv2.imwrite(f'{W}/{V}/{s}{n}{x}.webp',(np.dstack([g[k+2],g[k+1],g[k]])*255).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,82]) for x,k in(('p',0),('q',3))]
         l8=(np.round(l*42)*6).clip(0,255); cv2.imwrite(f'{W}/{V}/{s}{n}d.webp',np.dstack([wm*255,l8,R_]).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,101])

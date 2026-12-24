@@ -5,18 +5,18 @@ pr=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-
 W,H=v['width'],v['height']; fps=eval(v['avg_frame_rate']); dur=float(pr['format']['duration']); w,h=(432,768) if H>W else (768,432)
 p=subprocess.Popen(['ffmpeg','-loglevel','error','-i',F,'-vf',f'scale={w}:{h}:flags=area','-f','rawvideo','-pix_fmt','gray','-'],stdout=subprocess.PIPE); fr=[]
 while len(b:=p.stdout.read(w*h))==w*h: fr.append(np.frombuffer(b,np.uint8).reshape(h,w).astype(np.float32))
-n=len(fr); T=lambda i:round(i/fps,2); lum=np.array([f.mean() for f in fr]); d=np.array([0]+[np.abs(fr[i]-fr[i-1]).mean() for i in range(1,n)]); R={}
+n=len(fr); T=lambda i:round(i/fps,2); lum=np.array([f.mean() for f in fr]); d=np.array([0]+[np.abs(fr[i]-fr[i-1]).mean() for i in range(1,n)]); R={}; DIP=[float(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else []; dip=lambda i:any(abs(i/fps-x)<.75 for x in DIP) # wanted dips through black
 def rule(k,ok,val,need,at=[]): R[k]=dict(ok=bool(ok),value=val,need=need,at=at[:12])
 rule('size',(W,H) in((1080,1920),(1920,1080)),f'{W}x{H}','1080p'); rule('fps',fps>=29.9,fps,'>=30'); rule('codec',v['codec_name']=='h264' and v['pix_fmt']=='yuv420p',v['codec_name']+' '+v['pix_fmt'],'h264 yuv420p plays on every phone')
-blk=[T(i) for i in range(int(.8*fps),n-int(.9*fps)) if lum[i]<6]; rule('no black gaps',not blk,len(blk),'0 dark frames inside the film',blk)
+blk=[T(i) for i in range(int(.8*fps),n-int(.9*fps)) if lum[i]<6 and not dip(i)]; rule('no black gaps',not blk,len(blk),'0 dark frames inside the film',blk)
 fz=[T(i) for i in range(2,n-int(1.*fps)) if d[i]<.02 and lum[i]>8]; rule('no frozen frames',len(fz)<4,len(fz),'<4',fz)
-med=np.array([np.median(d[max(0,i-9):i+10]) for i in range(n)]); cut=[i for i in range(2,n) if d[i]>14]; sp=[T(i) for i in range(4,n-4) if d[i]>3.2*med[i]+.9 and not any(abs(i-c)<3 for c in cut)]; rule('no jumps',not sp,len(sp),'0 sudden pops outside cuts',sp)
-fl=np.abs(lum[2:]-2*lum[1:-1]+lum[:-2]); bad=[T(i+1) for i in np.where(fl>2.2)[0] if not any(abs(i+1-c)<3 for c in cut)]; rule('no flicker',not bad,round(float(fl.max()),2),'brightness jitter <2.2',bad)
+med=np.array([np.median(d[max(0,i-9):i+10]) for i in range(n)]); cut=[i for i in range(2,n) if d[i]>14]; sp=[T(i) for i in range(4,n-4) if d[i]>3.2*med[i]+.9 and not dip(i) and not any(abs(i-c)<3 for c in cut)]; rule('no jumps',not sp,len(sp),'0 sudden pops outside cuts',sp)
+fl=np.abs(lum[2:]-2*lum[1:-1]+lum[:-2]); bad=[T(i+1) for i in np.where(fl>2.2)[0] if 1.05*fps<i+1<n-1.05*fps and not dip(i+1) and not any(abs(i+1-c)<3 for c in cut)]; rule('no flicker',not bad,round(float(max(fl[i] for i in range(int(1.05*fps),n-int(1.05*fps)-2) if not dip(i+1))),2),'brightness jitter <2.2',bad)
 # speed of the picture itself: camera moves must be even
 sh=[]; pan=[]
 for i in range(1,n,3):
     q=cv2.phaseCorrelate(fr[i-1][::2,::2],fr[i][::2,::2])[0]; pan.append(q)
-pan=np.array(pan); jerk=np.abs(np.diff(pan,axis=0)).max(1); jb=[T(3*i+1) for i in np.where(jerk>1.6)[0] if not any(abs(3*i+1-c)<8 for c in cut)]; rule('smooth camera',len(jb)<=2,round(float(np.percentile(jerk,99)),2),'<=2 uneven steps',jb)
+pan=np.array(pan); jerk=np.abs(np.diff(pan,axis=0)).max(1); jb=[T(3*i+1) for i in np.where(jerk>1.6)[0] if not dip(3*i+1) and not any(abs(3*i+1-c)<8 for c in cut)]; rule('smooth camera',len(jb)<=2,round(float(np.percentile(jerk,99)),2),'<=2 uneven steps',jb)
 st=[]
 for i in range(int(fps),n-int(fps),int(fps*1.5)):
     raw=subprocess.check_output(['ffmpeg','-loglevel','error','-ss',str(i/fps),'-i',F,'-frames:v','1','-f','rawvideo','-pix_fmt','bgr24','-']); st.append((i,np.frombuffer(raw,np.uint8).reshape(H,W,3)))

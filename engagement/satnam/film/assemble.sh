@@ -1,8 +1,8 @@
 # rebuild all frames and cut the film: assemble.sh <scratch> <v|h> <music> <out.mp4>
 SP=$1; V=$2; M=$3; O=$4; D=$(dirname $(readlink -f $0)); P=$SP/ve/bin/python; cd $SP/k; [ $V = v ] && S=1080x1920 || S=1920x1080
 for s in ${SCENES:-baba jait mahal card}; do for q in 0 1 2 3; do $P $D/rebuild.py $SP/k/$s-$V $s $V $SP/k/p_${s}_${V}_$q.mp4 part$q/4 & done; wait; for q in 0 1 2 3; do echo "file p_${s}_${V}_$q.mp4"; done > l_$s$V.txt; ffmpeg -y -loglevel error -f concat -safe 0 -i l_$s$V.txt -c copy c_${s}_$V.mp4; done
-C(){ echo "[$1]format=rgba,fade=t=in:st=$2:d=1.1:alpha=1,fade=t=out:st=$3:d=.9:alpha=1[t$1]"; }
+C(){ echo "[$1]format=rgba,fade=t=in:st=$2:d=1.1:alpha=1,fade=t=out:st=$3:d=0.9:alpha=1[t$1]"; }
 ffmpeg -y -loglevel error -i c_baba_$V.mp4 -i c_jait_$V.mp4 -i c_mahal_$V.mp4 -i c_card_$V.mp4 -loop 1 -framerate 30 -t 8 -i cap_baba_$V.png -loop 1 -framerate 30 -t 7 -i cap_jait_$V.png -loop 1 -framerate 30 -t 7 -i cap_mahal_$V.png -i $M -filter_complex "
-$(C 4 .9 4.3);$(C 5 1.1 5);$(C 6 1.1 5);[0][t4]overlay=format=auto:shortest=1,settb=1/30[a];[1][t5]overlay=format=auto:shortest=1,settb=1/30[b];[2][t6]overlay=format=auto:shortest=1,settb=1/30[c];[3]tpad=stop_mode=clone:stop_duration=0,settb=1/30[d];
-[a][b]xfade=fade:duration=1:offset=7[x];[x][c]xfade=fade:duration=1:offset=13[y];[y][d]xfade=fade:duration=1:offset=19,fade=t=in:d=.9,fade=t=out:st=25.1:d=.9,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];
-[7]atrim=0:26,afade=t=in:d=1,afade=t=out:st=23.6:d=2.4,loudnorm=I=-17:TP=-1.5:LRA=9,aresample=48000[m]" -map "[v]" -map "[m]" -r 30 -c:v libx264 -crf 16 -preset slow -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -t 26 $O
+$(C 4 0.9 4.3);$(C 5 1.1 5);$(C 6 1.1 5);[0][t4]overlay=format=auto:shortest=1,settb=1/30[a];[1][t5]overlay=format=auto:shortest=1,settb=1/30[b];[2][t6]overlay=format=auto:shortest=1,settb=1/30[c];[3]tpad=stop_mode=clone:stop_duration=0,settb=1/30[d];
+[a][b]xfade=fadeblack:duration=1:offset=7[x];[x][c]xfade=fadeblack:duration=1:offset=13[y];[y][d]xfade=fadeblack:duration=1:offset=19,fade=t=in:d=0.9,fade=t=out:st=25.1:d=0.9,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v];
+[7]atrim=0:26,afade=t=in:d=1,afade=t=out:st=23.6:d=2.4,loudnorm=I=-19:TP=-1.5:LRA=9,aresample=48000[m]" -map "[v]" -map "[m]" -r 30 -c:v libx264 -crf 16 -preset slow -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -t 26 $O
