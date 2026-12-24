@@ -1,15 +1,20 @@
 <!doctype html><meta charset=utf8><style>
-@font-face{font-family:B;src:url(bellefair-latin-400-normal.woff2)}@font-face{font-family:G;src:url(eb-garamond-latin-500-normal.woff2)}@font-face{font-family:A;src:url(amita-devanagari-400-normal.woff2)}@font-face{font-family:P;src:url(pinyon-script-latin-400-normal.woff2)}
+@font-face{font-family:B;src:url(bellefair-latin-400-normal.woff2)}@font-face{font-family:G;src:url(eb-garamond-latin-500-normal.woff2)}@font-face{font-family:A;src:url(amita-devanagari-400-normal.woff2)}@font-face{font-family:A7;src:url(amita-devanagari-700-normal.woff2)}@font-face{font-family:T;src:url(tiro-devanagari-hindi-devanagari-400-normal.woff2)}@font-face{font-family:TL;src:url(tiro-devanagari-hindi-latin-400-normal.woff2)}@font-face{font-family:P;src:url(pinyon-script-latin-400-normal.woff2)}
 body{margin:0;width:1400px;height:2000px;position:relative;background:var(--bg);color:var(--ink);text-align:center;font-family:B}svg{position:absolute;inset:0}.t{position:absolute;left:0;right:0}
 .foil{color:var(--foil)}.ink{color:var(--ink)}
 body.colour{--bg:#4a0f1f;--ink:#f3e6cf;--foil:#d2a552;--arch:#5f1629;--arch2:#6d1c30}body.foilm{--bg:#000;--ink:#000;--foil:#fff;--arch:#000;--arch2:#000}body.height{--bg:#808080;--ink:#a2a2a2;--foil:#d8d8d8;--arch:#989898;--arch2:#a4a4a4}
 </style><body><svg id=s width=1400 height=2000 viewBox="0 0 1400 2000"></svg>
-<div class="t foil" style="top:352px;font:58px A">॥ जय सतनाम ॥</div>
-<div class="t ink" style="top:470px;font:50px/1.3 G">With the blessings of<br>Guru Ghasidas Baba Ji</div>
+<div class="t foil" style="top:326px;font:78px A">॥ जय सतनाम ॥</div>
+<div id=en><div class="t ink" style="top:470px;font:50px/1.3 G">With the blessings of<br>Guru Ghasidas Baba Ji</div>
 <div class="t foil" style="top:622px;font:224px/1 P">Avinash</div><div class="t foil" style="top:836px;font:64px/1 B">weds</div><div class="t foil" style="top:890px;font:224px/1 P">Divya</div>
 <div class="t ink" style="top:1216px;font:84px/1 B">31 January 2027</div><div class="t ink" style="top:1316px;font:50px/1.3 G">Baraat and wedding, 5 pm onwards</div>
-<div class="t ink" style="top:1384px;font:62px/1.2 B">Aas Mangalam, Korba</div>
+<div class="t ink" style="top:1384px;font:62px/1.2 B">Aas Mangalam, Korba</div></div>
+<div id=hi hidden><div class="t ink" style="top:474px;font:50px/1.4 T,TL">गुरु घांसीदास बाबा जी के<br>आशीर्वाद से</div>
+<div class="t foil" style="top:612px;font:172px/1.5 A">अविनाश</div><div class="t foil" style="top:858px;font:54px/1.3 A">संग</div><div class="t foil" style="top:908px;font:172px/1.5 A">दिव्या</div>
+<div class="t ink" style="top:1206px;font:80px/1.2 T,TL">31 जनवरी 2027</div><div class="t ink" style="top:1314px;font:50px/1.4 T,TL">बारात एवं विवाह, सायं 5 बजे से</div>
+<div class="t ink" style="top:1382px;font:56px/1.35 T,TL">आस मंगलम, कोरबा</div></div>
 <script>
+if(/hi/.test(location.hash)){en.hidden=true;hi.hidden=false}
 const NS=(x,y,r)=>`${x},${y}`;let h='';const F='var(--foil)';
 const arch=(w,hs,ha,o,lobes=9)=>{let p=[];for(let i=0;i<=lobes*24;i++){const u=i/(lobes*24),a=Math.PI*(1-u),d=26*(Math.pow(Math.abs(Math.sin(Math.PI*u*lobes)),.75)-.35);p.push([700+(w/2+o)*Math.cos(a)*(1-.06*Math.sin(a))+Math.cos(a)*d,hs-(ha+o)*Math.pow(Math.sin(a),.92)*(1+.1*Math.pow(1-Math.abs(Math.cos(a)),4))-Math.sin(a)*d])}return p};
 const P=(p,b)=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+(b?`L${p[p.length-1][0].toFixed(1)} ${b}L${p[0][0].toFixed(1)} ${b}Z`:'');

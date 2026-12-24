@@ -1,4 +1,5 @@
 import {createSound} from './sound.js';
+import {HI,SAY,firstLang} from './lang.js';
 import {createSpark} from './spark.js';
 import {createPhoto,clamp,ss,mix} from './photo.js';
 const $=q=>document.querySelector(q),root=document.documentElement,still=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches;
@@ -6,7 +7,11 @@ const LEN=[1,1.8,2.6,4.2,2,2.6,1.7,1.5],N=LEN.length,SUM=LEN.reduce((a,b)=>a+b),
 const teach=[...$('#seven').children],nav=$('#lamps'),open_=$('#open');history.scrollRestoration='manual';
 /* words arrive one after another; the title is made of letters the light can touch */
 const cut=(e,by)=>{const w=e.textContent;e.setAttribute('aria-label',w);if(!/^H\d$/.test(e.tagName))e.setAttribute('role','text');e.textContent='';let i=0;w.split(' ').forEach((q,j)=>{if(j)e.append(' ');const o=document.createElement('span');o.ariaHidden='true';o.className='w';for(const c of by==='letter'?q:[q]){const x=document.createElement('span');x.textContent=c;x.className='c';x.style.setProperty('--i',i++);o.append(x)}e.append(o)})};
-cut($('h1'),'letter');document.querySelectorAll('.say:not(.seven):not(.cover) h2').forEach(e=>cut(e));
+const EN=HI.map(([q])=>$(q).innerHTML),told=[];let lang='en';
+function speak(l){lang=l;root.lang=l;document.title=SAY[l].title;HI.forEach(([q,h],i)=>{const e=$(q);e.innerHTML=l==='hi'?h:EN[i]});cut($('h1'),l==='hi'?'':'letter');document.querySelectorAll('.say:not(.seven):not(.cover) h2:not(.hi)').forEach(e=>cut(e));
+  const b=$('#lang');b.textContent=SAY[l].other;b.lang=l==='hi'?'en':'hi';$('#sound').ariaLabel=SAY[l].music;const u=new URL(open_.href);l==='hi'?u.searchParams.set('lang','hi'):u.searchParams.delete('lang');open_.href=u.href;told.forEach(f=>f(l))}
+speak(firstLang());cut($('h2.hi'));
+$('#lang').onclick=()=>{speak(lang==='hi'?'en':'hi');try{localStorage.setItem('lang',lang)}catch(e){}const u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)};
 createPhoto($('#world'),'img').then(run,()=>root.classList.add('flat'));
 async function run(W){
   let vw,vh,dpr=Math.min(devicePixelRatio||1,coarse?1.7:1.6),sizing=null;way.style.height=SUM*100+'vh';
@@ -15,7 +20,7 @@ async function run(W){
   let ride=null;const go=(to,d)=>{if(still)return scrollTo(0,toY(to));ride={a:scrollY,b:toY(to),t:0,d:d||clamp(Math.abs(toY(to)-scrollY)/innerHeight*.9,1.1,4)}};
   for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>ride=null,{passive:true});
   const S=createSpark(W,still);
-  const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){$('#dear').textContent=`For ${guest}`;open_.href+='&to='+encodeURIComponent(guest)}
+  const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){const u=new URL(open_.href);u.searchParams.set('to',guest);open_.href=u.href}
   const song=$('#song'),snd=$('#sound');let want=false,fresh=false;const play=on=>{want=on;snd.setAttribute('aria-pressed',on);if(on){song.volume=0;song.play().catch(()=>play(false));fx.start()}else{song.pause();fx.stop()}};snd.onclick=()=>play(!want);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){song.pause();fx.stop()}else if(want){song.play().catch(()=>{});fx.start()}});
   let now=null,litT=0,lit=0,flagT=0,flag=0,dawn=0,s=0,shrine=0,wait=0,left=false,armed=true;const lamps=Array(7).fill(0),m={x:0,y:0,sx:0,sy:0,px:0,py:-9,f:0};
@@ -26,8 +31,8 @@ async function run(W){
   addEventListener('click',e=>{if(e.target.closest('button,a')||s>.4||litT)return;pt(e);if(wick()<.24)kindle()});
   addEventListener('pointerdown',e=>{pt(e);touched=true;hand=0;if(now&&now[0]==='river'&&!e.target.closest('button,a')){const d=S.water(m.px,m.py,now[1]);if(d<9){const w=W.place(m.px,m.py,d,now[1]);S.ring(w[0],w[1],1);fx.drop&&fx.drop()}}},{passive:true});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse=touched=true;hand=0;document.body.style.cursor=!litT&&s<.4&&wick()<.24?'pointer':''}},{passive:true});addEventListener('touchmove',()=>{hand=0},{passive:true});
-  $('#flag').onclick=e=>{flagT=1;fx.bell(7,1.2);e.currentTarget.textContent='The flag is flying';e.currentTarget.disabled=true};
-  $('#again').onclick=()=>{flagT=0;const b=$('#flag');b.disabled=false;b.textContent='Raise the white flag';fresh=true;go(0)};
+  $('#flag').onclick=e=>{flagT=1;fx.bell(7,1.2);e.currentTarget.textContent=SAY[lang].up;e.currentTarget.disabled=true};
+  $('#again').onclick=()=>{flagT=0;const b=$('#flag');b.disabled=false;b.textContent=SAY[lang].raise;fresh=true;go(0)};
   const leave=()=>{if(left)return;left=true;root.classList.add('leaving');setTimeout(()=>location.href=open_.href,still?50:850)};open_.onclick=e=>{e.preventDefault();leave()};
   // coming back from the invitation must not throw the visitor straight into it again
   addEventListener('pageshow',e=>{if(e.persisted){left=false;armed=false;wait=0;root.classList.remove('leaving')}});
@@ -63,7 +68,7 @@ async function run(W){
   const BOX={river:[-1.1,1.3,-.75,2.6,1.5,.021],mahal:[-3.2,3.2,-29,-20,4.2,.05],card:[-.8,.8,-1.35,.4,1.35,.0125]};let wind=0;
   function petals(k,v,L){const b=BOX[k],o=[],n=k==='river'?15:26;for(let i=0;i<n;i++){const a=A[i+20],sp=.045+a[3]*.05,z=b[4]*(1-((a[2]+t*sp)%1)),x=mix(b[0],b[1],(((a[0]+Math.sin(t*(.3+a[3]*.4)+a[1]*20)*.07+wind*(.4+a[2])+t*.006)%1)+1)%1),y=mix(b[2],b[3],a[1])+Math.cos(t*.4+a[0]*30)*.05*(b[3]-b[2])*.3;let l=k==='river'?(S.phase==='lit'?.5:.2):.62;if(L){const d=Math.hypot(x-L.p[0],y-L.p[1],z-L.p[2])/L.r;l+=1.5*L.l/Math.pow(1+d*d*2,1.5)}o.push([x,y,z+.02,b[5]*(.75+a[3]*.6)*ss(0,.10,z/b[4]),l,a[3],6])}return o}
   /* the title warms as the light goes by */
-  const LT=[...document.querySelectorAll('h1 .c')].map((e,i)=>({e,i,g:0,o:-1,x:0,y:0}));let box=0;
+  let LT,box;const words_=l=>{LT=[...document.querySelectorAll('h1 .c')].map((e,i)=>({e,i,g:0,o:-1,x:0,y:0}));box=0;[...nav.children].forEach((b,i)=>b.textContent=b.ariaLabel=teach[i].firstElementChild.textContent);if(guest)$('#dear').textContent=SAY[l].to(guest);const f=$('#flag');f.textContent=f.disabled?SAY[l].up:SAY[l].raise;W.tongue(l)};told.push(words_);words_(lang);
   function glow(dt){if(s>.5)return;if((box-=dt)<0){box=.6;for(const q of LT){const r=q.e.getBoundingClientRect();q.x=(r.left+r.width/2)/vw*2-1;q.y=1-(r.top+r.height/2)/vh*2}}const e=S.phase==='lit'?Math.exp(-Math.pow((S.rise-.35-0)/.8,2))*1.0:0;for(const q of LT){const d=Math.hypot((q.x-S.p.x)*vw/vh,q.y-S.p.y),w=Math.max(e,S.p.l*Math.exp(-d*d*16));q.g=damp(q.g,w,w>q.g?9:1.7,dt);if(Math.abs(q.g-q.o)>.012){q.o=q.g;q.e.style.setProperty('--g',q.g.toFixed(3))}}}
   function paint(){const sway=[m.sx,m.sy],b={t,sway};W.begin();let ok=true;now=null;const D=(k,o)=>{if(!W.J[k]){ok=false;return}const v=W.view(k,o.u||0,sway,o.zoom);if(!now||(o.alpha??1)>.5)now=[k,v];const q=S.draw(k,v),l=o.lights?o.lights.slice():[];l.push(...q.list);if(o.petals)l.push(...petals(k,v,q.light));const r=W.scene(k,{...b,...o,lights:l,spark:q.light});ok=ok&&r;return r};
     const x=(a,b)=>ss(a,b,s);
@@ -76,7 +81,7 @@ async function run(W){
     if(s>6.97)D('card',{air:air.card(t,1),petals:true,u:.82+.18*x(7,7.95),alpha:x(6.98,7.1),zoom:1+ss(0,1,wait)*.03+(left?.12:0)});
     return ok}
   let hold=false,last_dt=0,intro=0;
-  function words(){let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.classList.toggle('in',v>.12);x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=(vw/vh<1.25?/top|seven/:/seven/).test(x.e.className)}}
+  function words(){$('#lang').classList.toggle('gone',s>.45&&s<7.5);let on=0,top=false;for(const x of says){const[a,b]=x.at,v=ss(a,a+.08,s)*(1-ss(b-.07,b,s));if(Math.abs(v-x.v)>.004||(v===0)!==(x.v===0)){x.v=v;x.e.classList.toggle('in',v>.12);x.e.style.opacity=v;x.e.style.visibility=v>.01?'visible':'hidden';x.e.style.setProperty('--in',1-v)}if(v>on){on=v;top=(vw/vh<1.25?/top|seven/:/seven/).test(x.e.className)}}
     const sh=$('#shade');sh.classList.toggle('t',top);sh.style.opacity=s<.5?0:on;const l=s>3.06&&s<3.97&&W.J.seven;nav.classList.toggle('on',!!l);if(l){const v=W.view('seven',.06*ss(3,4,s),[m.sx,m.sy],1+.05*ss(3,4,s));[...nav.children].forEach((b,i)=>{const f=W.J.seven.fl[i],p=W.project(f[0],f[1],f[2],v);b.style.transform=`translate(${Math.round((p[0]*.5+.5)*vw)}px,${Math.round((.5-p[1]*.5)*vh)}px)`})}}
   function tick(now){requestAnimationFrame(tick);if(document.hidden||hold){last=now;return}const dt=last_dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;size();step(dt);load();const ok=paint();words();if(want&&song.volume<.5)song.volume=Math.min(.5,song.volume+dt*.2);
     if(!ready&&ok){ready=true;root.classList.add('on')}

@@ -25,3 +25,8 @@ for s in SC:
         ks.append(dict(n=n,M=r(M[:3]),a=round(a,7),b=round(b,6)))
     J[s]=dict(nf=NF[s],F=round(F/H,5),A=round(Wd/H,5),k=ks,fl=[r(x,3) for x in json.load(open(f'{d0}/flames_{s}.json'))],w=WAT.get(s)); print(s,sum(os.path.getsize(p) for p in glob.glob(f'{W}/{V}/{s}[0-9]*'))//1024,'KB')
 json.dump(J,open(mp,'w'),separators=(',',':'))
+
+# the card's Hindi face, for the two views the page uses; depth is shared with the English card
+for n in(168,210):
+    d0=f'{SP}/k/cardhi-{V}'
+    if 'card' in SC and os.path.exists(f'{d0}/{n:04d}.png'): z=np.load(f'{d0}/{n:04d}.npz'); c=cv2.imread(f'{d0}/{n:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=cv2.resize(air(c,z['z'],'card')*255,S,interpolation=cv2.INTER_AREA); c=c+np.random.default_rng(n).normal(0,.7,c.shape[:2])[...,None]; cv2.imwrite(f'{W}/{V}/card{n}hi.webp',np.clip(c,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,76])
