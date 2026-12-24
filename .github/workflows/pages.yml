@@ -43,7 +43,7 @@ jobs:
           # wedding invitation: hand-painted site for phone and desktop
           mkdir -p public/engagement/wedding/art/paint public/engagement/fonts3
           cp engagement/fonts3/* public/engagement/fonts3/
-          cp engagement/wedding/index.html engagement/wedding/guests.html engagement/wedding/app.css engagement/wedding/app.js engagement/wedding/paint.js engagement/wedding/layers.js engagement/wedding/play.js engagement/wedding/music.mp3 public/engagement/wedding/
+          cp engagement/wedding/index.html engagement/wedding/guests.html engagement/wedding/app.css engagement/wedding/app.js engagement/wedding/paint.js engagement/wedding/layers.js engagement/wedding/play.js engagement/wedding/hi.js engagement/wedding/music.mp3 public/engagement/wedding/
           cp engagement/wedding/art/paint/*.webp public/engagement/wedding/art/paint/
           cp engagement/wedding/share.jpg public/engagement/wedding/
           cp engagement/wedding/art/door-*.svg public/engagement/wedding/art/
