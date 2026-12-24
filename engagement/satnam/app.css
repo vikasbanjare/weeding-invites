@@ -35,3 +35,18 @@ h1,h2{font-family:Bellefair,Georgia,serif;font-weight:400;line-height:1.02;text-
 @media(max-aspect-ratio:9/10){.royal{top:max(2.6vh,20px);padding:0 44px}.royal h2{font-size:clamp(36px,10vw,46px)}}
 /* wide screens: words stand beside the tower, the palace and the card, never over them */
 @media(min-aspect-ratio:5/4){.top{top:auto;left:var(--pad);right:auto;margin:0;text-align:left;max-width:min(21em,30vw);bottom:max(14vh,80px)}h2.hi{font-size:clamp(33px,3.5vw,62px);text-wrap:balance}.try{margin-top:.5em}.left.tower{max-width:31vw}.left.low:not(.tower){max-width:21vw;bottom:34vh}#shade:not(.t){background:linear-gradient(to right,rgba(7,8,18,.74),rgba(7,8,18,.46) 20%,transparent 42%),linear-gradient(to top,rgba(7,8,18,.5),transparent 34%)}.royal{bottom:max(4vh,24px);max-width:min(26em,40vw)}.royal h2{font-size:clamp(42px,5.4vw,96px)}.end{left:auto;right:max(3vw,24px);bottom:max(12vh,60px);margin:0}}
+
+/* the first moments: a spark in the dark, then words warmed by it */
+body{touch-action:pan-y}.w{display:inline-block;white-space:nowrap}.c{display:inline-block}
+h1 .c{--g:0;opacity:0;color:color-mix(in srgb,#ffc36f calc(var(--g)*100%),#fff3dc);text-shadow:0 0 calc(var(--g)*.42em) rgba(255,168,72,calc(var(--g)*.95)),0 1px 14px rgba(5,7,16,.7)}
+.on h1 .c{animation:kindle 1.5s cubic-bezier(.2,.7,.2,1) calc(.75s + var(--i)*70ms) both}
+@keyframes kindle{0%{opacity:0;filter:blur(9px) brightness(2.2);transform:translateY(.22em) scale(1.08)}45%{opacity:1;filter:blur(1px) brightness(1.7)}100%{opacity:1;filter:none;transform:none}}
+.cover>:not(h1){opacity:0}.on .cover>:not(h1){animation:rise 1.2s ease-out both;animation-delay:.5s}.on .cover h1~p{animation-delay:2.1s}.on .cover .btn{animation-delay:2.5s}@keyframes rise{from{opacity:0}to{opacity:1}}
+.cover .btn{box-shadow:0 0 0 0 rgba(255,190,107,.5)}.lit .cover .btn{animation:none;opacity:0;pointer-events:none;transition:opacity .5s}
+.say h2 .c{opacity:0;transform:translateY(.4em);filter:blur(7px);transition:opacity .35s,transform .35s,filter .35s}.in h2 .c{opacity:1;transform:none;filter:none;transition:opacity .8s ease-out,transform .9s cubic-bezier(.2,.7,.2,1),filter .8s;transition-delay:calc(var(--i)*95ms)}
+body:before{content:"";position:fixed;left:50%;top:44%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ffe2ae;box-shadow:0 0 26px 9px rgba(255,160,64,.55);animation:wait 1.5s ease-in-out infinite alternate;transition:opacity .5s}.on body:before,.flat body:before{opacity:0;animation:none}@keyframes wait{from{transform:scale(.55);opacity:.5}to{transform:scale(1);opacity:1}}
+.flat h1 .c,.flat .c,.flat .cover>*{opacity:1!important;animation:none!important;filter:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.c,.on h1 .c,.on .cover>:not(h1),body:before{animation:none!important;transition:none!important;transform:none!important;filter:none!important}h1 .c,.cover>:not(h1){opacity:1}}
+.cover{transition:none}.off .cover>*{animation:none!important;opacity:0!important;transition:opacity 1.1s}.off .cover h1 .c{animation:none;opacity:1}
+.lit .cover h1~p{animation:none!important;opacity:0;transition:opacity .7s}
+.flat #stage{padding-top:calc(52.5vw + 28px)}
