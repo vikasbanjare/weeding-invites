@@ -229,11 +229,12 @@ if SCN in('jait','jnight'):
     for i in range(24):
         y=-141+i*3.35
         for s_ in(-1,1): lamp(s_*(PX+.35),y,-.32,3.4 if i<9 else 4.2,1.1)
-    for x,y in((-4.6,-117.5),(2.4,-114),(-1.6,-108),(4.8,-104),(-5.4,-99),(1.2,-96),(6.6,-92),(-3.4,-88),(3,-84),(-6.5,-80),(0,-76),(5,-72),(-3,-68)): lamp(x,y,-.735,3.6,1.1)
+    for x,y in((-4.6,-117.5),(2.4,-114),(-1.6,-108),(4.8,-104),(-5.4,-99),(1.2,-96),(6.6,-92),(-3.4,-88),(3,-84),(-6.5,-80),(0,-76),(5,-72),(-3,-68)):
+        if not(os.environ.get('WEB') and y<-103): lamp(x,y,-.735,3.6,1.1)
     petals(700,lambda:random.uniform(-PX+.3,PX-.3),lambda:random.uniform(-138,-78),-.712,(2.6,4.2))
     # pole and staff; the white flag itself is a live layer
     if NIGHT:
-        nightsky(); light('SUN',.4,(.50,.64,1.),(0,0,50),math.radians(1),to=(-30,40,0))
+        nightsky(); light('SUN',.75 if os.environ.get('WEB') else .4,(.50,.64,1.),(0,0,50),math.radians(1),to=(-30,40,0))
     else:
         T,bg,mx,sp=sky(3.0,118,.17,.7); q=mx.inputs[2]; q.default_value=(6.4,3.1,1.9,1); T.links.new(mx.outputs[0],bg.inputs[0])
         d=Vector((math.sin(math.radians(118)),math.cos(math.radians(118)),0)); sd=Vector((.93,-.30,.0)).normalized(); el=math.radians(6); v_=Vector((sd.x*math.cos(el),sd.y*math.cos(el),math.sin(el))); so=light('SUN',8.5,(1,.52,.24),(0,0,50),math.radians(.6)); so.rotation_euler=(-v_).to_track_quat('-Z','Y').to_euler()
@@ -242,7 +243,10 @@ if SCN in('jait','jnight'):
     for z,e in((21,900),(40,520),(63,520)): light('POINT',e*(2.4 if NIGHT else 1),(1,.62,.30),(0,-(14 if z<30 else 9.5),z),1.2)
     if NIGHT:
         for a_ in range(8): t_=a_/8*6.283+.39; light('SPOT',12000,(1,.56,.24),(27*math.cos(t_),27*math.sin(t_),.4),.4,to=(7.5*math.cos(t_),7.5*math.sin(t_),50),spot_size=.5,spot_blend=.8)
+    CZ=[float(q) for q in os.environ.get('CZ','0,0,0,0').split(',')]
     def pose(u):
+        if os.environ.get('WEB'): # one unbroken path: the night walks up to the place where the morning begins
+            e=ss(-.15,1.12,u); g=(1-u) if NIGHT else 0; e=e if not NIGHT else ss(-.15,1.12,0); return (Vector((mix(-3.2,1.8,e),mix(-124,-116,e)-4*g,mix(2.6,3.4,e)+.5*g+CZ[0])),Vector((0,0,mix(31,34,e)-2*g+CZ[1])),62) if tall else (Vector((mix(-5.,3.,e),mix(-142,-131,e)-4*g+CZ[2],mix(6.4,7.2,e)+.6*g+CZ[0])),Vector((0,0,mix(31.5,33.5,e)-2*g+CZ[1])),62)
         if NIGHT: q0=ss(-.15,1.12,0); d_=1-u; p_=(Vector((mix(-3.2,1.8,q0),mix(-122,-106,q0)-7*d_,mix(.5,2.6,q0)+1.2*d_)),Vector((0,0,mix(35,38,q0)-7*d_)),62) if tall else (Vector((mix(-5.,3.,q0),mix(-136,-119,q0)-7*d_,mix(.7,2.8,q0)+1.2*d_)),Vector((0,0,mix(36,39,q0)-7*d_)),62); return p_
         e=ss(-.15,1.12,u); return (Vector((mix(-3.2,1.8,e),mix(-122,-106,e),mix(.5,2.6,e))),Vector((0,0,mix(35,38,e))),62) if tall else (Vector((mix(-5.,3.,e),mix(-136,-119,e),mix(.7,2.8,e))),Vector((0,0,mix(36,39,e))),62)
     lens=(27,25)[not tall]; fstop=11; exposure=.55 if NIGHT else -.22
@@ -328,7 +332,7 @@ if SCN=='mahal':
         if n.startswith('tree'): o.data.materials.clear(); proto[n.split('.')[0]]=o.data; o.data.materials.append(LF if 'leaf' in n else BK)
         bpy.data.objects.remove(o)
     def pan(w,h,ow,hs,ha,ext): return panel(w,h,ow,hs,ha,ext)
-    DOME=lathe('dome',dense([(1.0,0),(1.03,.05),(1.0,.1),(1.05,.22),(1.04,.42),(.93,.68),(.72,.9),(.46,1.05),(.22,1.15),(.1,1.22),(.13,1.27),(.07,1.32),(.1,1.40),(.04,1.47),(.02,1.62),(0,1.70)],7),128,16,.05,(.12,1.05)); EAVE=lathe('eave',[(.7,.16),(1.0,.14),(1.42,-.06),(1.44,-.10),(1.0,.06),(.7,.08)],64); CP=lathe('cp',dense([(.12,0),(.12,.06),(.075,.1),(.065,.6),(.075,1.12),(.13,1.2),(.13,1.26)],3),20)
+    DOME=lathe('dome',dense([(1.0,0),(1.03,.05),(1.0,.1),(1.05,.22),(1.04,.42),(.93,.68),(.72,.9),(.46,1.05),(.22,1.15),(.1,1.22),(.13,1.27),(.07,1.32),(.1,1.40),(.04,1.47),(.02,1.62),(0,1.70)],7),*((216,24,.03) if os.environ.get('WEB') else (128,16,.05)),(.12,1.05)); EAVE=lathe('eave',[(.7,.16),(1.0,.14),(1.42,-.06),(1.44,-.10),(1.0,.06),(.7,.08)],64); CP=lathe('cp',dense([(.12,0),(.12,.06),(.075,.1),(.065,.6),(.075,1.12),(.13,1.2),(.13,1.26)],3),20)
     SA=pan(.62,1.35,.46,.86,.24,.035); 
     def chhatri(x,y,z,s,n=8,mat=PINK,lit=True):
         add('base',lathe('cb',[(0,0),(1.12,0),(1.12,.1),(1.02,.14),(1.02,.2),(0,.2)],n if n>4 else 4),(x,y,z),(0,0,math.pi/n),s,CREAM); 
@@ -452,13 +456,19 @@ cd=bpy.data.cameras.new('c'); cam=add('c',cd); sc.camera=cam; cd.sensor_fit='VER
 def place(u): p,t,f=pose(u); cam.location=p; cam.rotation_euler=(t-p).to_track_quat('-Z','Y').to_euler(); cd.dof.focus_distance=f
 sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='ACCURATE'; c.max_bounces=8; c.diffuse_bounces=4; c.glossy_bounces=4; c.transparent_max_bounces=24; c.transmission_bounces=2; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=5; c.use_light_tree=True; c.blur_glossy=.5
 r=sc.render; r.resolution_x,r.resolution_y=(1080,1920) if tall else (1920,1080); r.resolution_percentage=RES; r.use_persistent_data=True; r.threads_mode='FIXED'; r.threads=int(os.environ.get('TH','4')); vl.use_pass_z=True
+WEB=bool(os.environ.get('WEB')); r.film_transparent=WEB # for the website the sky is left out and laid in behind, so outlines stay whole when the view moves
 sc.view_settings.view_transform=vt
 try: sc.view_settings.look=look
 except Exception as x: print('look',x)
 sc.view_settings.exposure=exposure+float(os.environ.get('EXP','0'))
 W_,H_=r.resolution_x*RES//100,r.resolution_y*RES//100
 def cammat(): bpy.context.view_layer.update(); return np.array(cam.matrix_world.inverted()),cd.lens/(36.)*(H_ if tall else W_)
-test=KEYS.startswith('test:'); KL=[float(x) for x in KEYS[5:].split(',')] if test else [int(x) for x in KEYS.split(',')]
+test=KEYS.startswith('test:'); KL=[float(x) for x in KEYS[5:].split(',')] if test else [int(x) for x in KEYS.split(',')] if KEYS!='sky' else []
+if KEYS=='sky': # the bare sky as a map of directions (70 degrees to each side, -6 to 78 up), laid behind the website's scenes
+    for o in bpy.data.objects:
+        if o.type!='CAMERA': o.hide_render=True
+    place(0); cam.rotation_euler=(R90,0,0); cd.type='PANO'; cd.panorama_type='EQUIRECTANGULAR'; cd.longitude_min,cd.longitude_max,cd.latitude_min,cd.latitude_max=[math.radians(q) for q in(-70,70,-6,78)]; cd.dof.use_dof=False
+    r.film_transparent=False; r.resolution_x,r.resolution_y,r.resolution_percentage=2800,1680,100; c.samples=16; ims=r.image_settings; ims.file_format='PNG'; ims.color_mode='RGB'; ims.color_depth='16'; r.filepath=f'{OUT}/sky_{SCN}.png'; bpy.ops.render.render(write_still=True); print('KEY sky',SCN,flush=True); sys.exit()
 import OpenEXR
 if os.environ.get('MASK'): # exact map of petals, flowers and lamps, so they are never mistaken for open water
     vl.use_pass_object_index=True; c.samples=6; c.use_adaptive_sampling=False; c.use_denoising=False; c.max_bounces=0; c.transparent_max_bounces=8
@@ -476,7 +486,7 @@ for k_ in KL:
     ims.file_format='OPEN_EXR_MULTILAYER'; ims.color_depth='16'; r.filepath=nm+'.exr'; bpy.ops.render.render(write_still=True)
     try: ims.media_type='IMAGE'
     except Exception: pass
-    ims.file_format='PNG'; ims.color_mode='RGB'; ims.color_depth='16'; bpy.data.images['Render Result'].save_render(nm+'.png')
+    ims.file_format='PNG'; ims.color_mode='RGBA' if WEB else 'RGB'; ims.color_depth='16'; bpy.data.images['Render Result'].save_render(nm+'.png')
     M,F=cammat(); fe=OpenEXR.File(nm+'.exr',separate_channels=True); ch={(n if '.' in n and len(n.split('.'))>2 else f'{q.name()}.{n}'):c for q in fe.parts for n,c in q.channels.items()}; g=lambda s_:next((np.array(ch[q].pixels,np.float32) for q in ch if q.endswith(s_)),None)
     if test: print(sorted(ch)[:20],flush=True)
     lum=lambda p:sum(w*g(f'{p}.{q}') for w,q in((.25,'R'),(.65,'G'),(.1,'B')))
