@@ -4,6 +4,7 @@ import sys,os,glob,json,math,subprocess,numpy as np,cv2
 from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 K,SC,VW,OUT=sys.argv[1:5]; FPS=30; NF={'baba':240,'jait':210,'mahal':210,'card':210}[SC]; cv2.setNumThreads(2)
 ks=sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{K}/[0-9][0-9][0-9][0-9].npz')); D={}
+EDGE=int(os.environ.get('EDGE','5')) # the soft rim of a thing travels with the thing, not with what lies behind it
 FL=json.load(open(f'{K}/flames_{SC}.json')); WAT={'jait':(-.72,-16.,11,-150,-62),'mahal':(-.10,-1.6,3.4,-34,-7.4)}.get(SC)
 LENS=dict(baba=(42,33,3.2),jait=(27,25,11),mahal=(30,27,8),card=(48,46,.75))[SC]; FOCUS=lambda M:{'baba':None,'jait':62,'mahal':26,'card':None}[SC]
 def rays(H,W,f,R):
@@ -44,7 +45,7 @@ def plate(c,z,Z):
     return None,None
 def key(k):
     if k not in D:
-        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),*(plate(c,z['z'],Z_) if SC=='card' else (None,None)))
+        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; near=cv2.erode(Z_,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(EDGE,EDGE))) if EDGE else Z_; Z_=np.where((w_>0)|(near>Z_*.97),Z_,near).astype(np.float32); D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),*(plate(c,z['z'],Z_) if SC=='card' else (None,None)))
         for q in list(D):
             if q<k-110: del D[q]
     return D[k]
@@ -119,7 +120,7 @@ def frame(n):
     lm=lm/ws
     if len(two)==2:
         # where one view cannot see, the other stands in, brought to the same brightness first
-        (a,ma,wa),(b,mb,wb)=two; bo=(ma&mb).astype(np.float32); sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9),(W,H),interpolation=cv2.INTER_LINEAR); ra=sm(np.clip(a,0,1)*bo[...,None])+.004; rb=sm(np.clip(b,0,1)*bo[...,None])+.004; rt=np.clip(ra/rb,.55,1.8); fa=cv2.GaussianBlur(ma.astype(np.float32),(5,5),0)[...,None]; fb=cv2.GaussianBlur(mb.astype(np.float32),(5,5),0)[...,None]; na=((ma==0)&(mb==0))[...,None]
+        (a,ma,wa),(b,mb,wb)=two; bo=(ma&mb).astype(np.float32); sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9),(W,H),interpolation=cv2.INTER_LINEAR); ra=sm(np.clip(a,0,1)*bo[...,None])+.004; rb=sm(np.clip(b,0,1)*bo[...,None])+.004; rt=np.clip(ra/rb,.55,1.8); soft=lambda p,o:np.where(o==0,p,cv2.GaussianBlur(cv2.erode(p,np.ones((5,5))).astype(np.float32),(5,5),0)*p)[...,None].astype(np.float32); fa=soft(ma,mb); fb=soft(mb,ma); na=((ma==0)&(mb==0))[...,None]
         A2=a*fa+b*rt*(1-fa); B2=b*fb+a/rt*(1-fb); A2=np.where(na,a,A2); B2=np.where(na,b,B2); img=A2*wa+B2*wb
     else: img=two[0][0]
     if SC=='card':

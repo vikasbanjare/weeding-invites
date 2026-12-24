@@ -466,6 +466,7 @@ if os.environ.get('MASK'): # exact map of petals, flowers and lamps, so they are
     for k_ in KL:
         nm=f'{OUT}/{k_:04d}'; place(k_/NF); ims=r.image_settings; ims.media_type='MULTI_LAYER_IMAGE'; ims.file_format='OPEN_EXR_MULTILAYER'; r.filepath=nm+'_i.exr'; bpy.ops.render.render(write_still=True); fe=OpenEXR.File(nm+'_i.exr',separate_channels=True); ch={f'{q.name()}.{n}':c_ for q in fe.parts for n,c_ in q.channels.items()}; n_=next(q for q in ch if 'Index' in q); i_=np.array(ch[n_].pixels,np.float32)>.01; np.savez_compressed(nm+'_i.npz',i=i_); os.remove(nm+'_i.exr'); print('MASK',nm,round(float(i_.mean()),4),flush=True)
     sys.exit()
+if os.environ.get('PLATE'): bpy.data.objects['card'].visible_camera=False # the same scene with the card hidden from the lens; its shadow and reflection stay
 for k_ in KL:
     u=k_ if test else k_/NF; nm=f'{OUT}/{SCN}_{VW}_t{k_:.2f}' if test else f'{OUT}/{k_:04d}'
     if not test and os.path.exists(nm+'.npz') and os.path.exists(nm+'.png'): continue
