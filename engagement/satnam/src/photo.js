@@ -32,7 +32,7 @@ void main(){vec4 a=vec4(0.);
   if(wv.z<90.){float g=length(X.xy-wv.xy);lw=smoothstep(wv.z,wv.z-1.6-wv.z*.2,g);float f=(g-wv.z+.5)/(.35+wv.z*.09);rim=wv.w*exp(-f*f);}}
  if(mixk<.999)a+=look(cA,aA,dA,gA,hA,CA,RA,rA,1.-mixk);if(mixk>.001)a+=look(cB,aB,dB,gB,hB,CB,RB,rB,mixk);vec3 c=a.rgb/a.a*gain;vec2 q=gl_FragCoord.xy;
  if(open>.5){vec3 v=normalize(vec3(d,-1.)*R);vec2 w=vec2((degrees(atan(v.x,v.y))+70.)/140.,(degrees(asin(v.z))+6.)/84.);vec3 S=textureLod(sky,clamp(w,.001,.999),0.).rgb;
-  if(open>1.5){float b=smoothstep(.10,.45,S.g-.24);vec2 g=floor(w*vec2(560.,336.));S*=1.+b*(.55*sin(t*(1.2+2.6*h(g))+40.*h(g+7.)));}
+  if(open>1.5){float b=smoothstep(.10,.45,S.g-.24);S*=1.+b*.45*sin(t*(1.6+.9*sin(w.x*31.+w.y*17.))+12.*sin(w.x*41.)+10.*sin(w.y*37.));}
   c=mix(S,c,clamp(al/a.a,0.,1.));}
 c+=(h(q+fract(t)*61.)-.5)*.018;o=vec4(c*alpha,alpha);}`;
 /* the visible surface as seen by the moved camera: both depth pictures drawn as meshes; torn cells sink behind everything */
@@ -83,7 +83,9 @@ export async function createPhoto(canvas,base){
   function view(name,u,sway,zoom){const sc=J[name],c=camAt(sc,clamp(u)),am={river:.055,baba:.16,seven:.1,jnight:1.5,jait:1.6,mahal:.6,card:.035}[name];const C=c.C.map((q,j)=>q+c.r[0][j]*sway[0]*am-c.r[1][j]*sway[1]*am*.6);
     // lean toward what is being looked at, so the subject stays put
     const D={river:4,baba:5,seven:4.6,jnight:125,jait:125,mahal:30,card:2.3}[name],ax=sway[0]*am/D,ay=sway[1]*am*.6/D;const r=c.r.map(v=>v.slice());for(let j=0;j<3;j++){r[2][j]=c.r[2][j]+c.r[0][j]*ax-c.r[1][j]*ay;r[0][j]=c.r[0][j]-c.r[2][j]*ax;r[1][j]=c.r[1][j]+c.r[2][j]*ay}
-    const A=W/H,z=1/((zoom||1)*1.05),fit=A>sc.A?[sc.A*.5*z*1,sc.A/A*.5*z]:[A*.5*z,.5*z];return{sc,c,C,r,R:col(r),fit,F:sc.F}}
+    const A=W/H,z=1/((zoom||1)*1.05),fit=A>sc.A?[sc.A*.5*z*1,sc.A/A*.5*z]:[A*.5*z,.5*z];
+    // a wide window would cut the white flag off: look up by as much as is missing there
+    if((name==='jnight'||name==='jait')&&A>sc.A){const g=Math.atan((.5/1.05-fit[1])*.96/sc.F),k=Math.cos(g),q=Math.sin(g),f=r[2].slice(),w=r[1].slice();for(let j=0;j<3;j++){r[2][j]=f[j]*k-w[j]*q;r[1][j]=w[j]*k+f[j]*q}}return{sc,c,C,r,R:col(r),fit,F:sc.F}}
   const uni=(p,v,t,al)=>{gl.useProgram(p.p);gl.uniform3fv(p.u.C,v.C);gl.uniformMatrix3fv(p.u.R,false,v.R);gl.uniform1f(p.u.F,v.F);gl.uniform2fv(p.u.fit,v.fit);if(p.u.t)gl.uniform1f(p.u.t,t);if(p.u.alpha)gl.uniform1f(p.u.alpha,al)};
   const bind=(p,n,i,o)=>{if(!p.u[n])return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,o||tex1);gl.uniform1i(p.u[n],i)};
   /* o: {t,u,alpha,amb,lit,lamps,sway,zoom,gain,lights:[[x,y,z,size,l,seed,kind]],flag} -> false while pictures are still on their way */

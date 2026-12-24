@@ -70,7 +70,7 @@ def skies():
     for i in range(N_):
         x,y=R.uniform(3,w-4),R.uniform(3,h*.93); d=mw[int(y),int(x)]
         if R.random()>.42+.9*d: continue
-        m=min(9.,.16*R.pareto(1.15)+.10); e=78-y/h*84; m*=np.clip((e+1)/16,.0,1); t=R.random(); col=np.array([1.,.93,.86]) if t<.5 else np.array([.78,.92,1.]) if t<.8 else np.array([1.,1.,1.]); r=.55+.16*min(m,3); a,b=int(x),int(y); g=np.exp(-((xx[b-3:b+4,a-3:a+4]-x)**2+(yy[b-3:b+4,a-3:a+4]-y)**2)/(2*r*r)); q=st[b-3:b+4,a-3:a+4]
+        m=min(9.,.16*R.pareto(1.15)+.10); e=78-y/h*84; m*=np.clip((e+1)/16,.0,1); t=R.random(); col=np.array([1.,.93,.86]) if t<.5 else np.array([.78,.92,1.]) if t<.8 else np.array([1.,1.,1.]); r=.50+.13*min(m,3); a,b=int(x),int(y); g=np.exp(-((xx[b-3:b+4,a-3:a+4]-x)**2+(yy[b-3:b+4,a-3:a+4]-y)**2)/(2*r*r)); q=st[b-3:b+4,a-3:a+4]
         if q.shape[:2]==g.shape: q+=g[...,None]*col*m*150
     c=255*(1-(1-np.clip(c,0,255)/255)*np.exp(-st/210)); cv2.imwrite(f'{W}/sky_jnight.webp',np.clip(c+R.normal(0,.6,(h,w,1)),0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
 if not sys.argv[4:] or 'sky' in os.environ.get('SKIES','sky'): skies()
