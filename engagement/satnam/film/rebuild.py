@@ -3,9 +3,11 @@ flames, flicker, ripples and the flag are live.   python rebuild.py <keydir> <sc
 import sys,os,glob,json,math,subprocess,numpy as np,cv2
 from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 K,SC,VW,OUT=sys.argv[1:5]; FPS=30; NF={'baba':240,'jait':210,'mahal':210,'card':210}[SC]; cv2.setNumThreads(2)
-ks=sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{K}/[0-9][0-9][0-9][0-9].npz')); D={}
+KF=K; ls=lambda d:sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{d}/[0-9][0-9][0-9][0-9].npz')); fs=ks=ls(K); D={}
 EDGE=int(os.environ.get('EDGE','5')) # the soft rim of a thing travels with the thing, not with what lies behind it
+PL=SC=='card' and os.path.isdir(K.replace('card-','cardp-')) # the card scene also exists without its card: a true background every six frames
 FL=json.load(open(f'{K}/flames_{SC}.json')); WAT={'jait':(-.72,-16.,11,-150,-62),'mahal':(-.10,-1.6,3.4,-34,-7.4)}.get(SC)
+if PL: K=K.replace('card-','cardp-'); ks=ls(K)
 LENS=dict(baba=(42,33,3.2),jait=(27,25,11),mahal=(30,27,8),card=(48,46,.75))[SC]; FOCUS=lambda M:{'baba':None,'jait':62,'mahal':26,'card':None}[SC]
 def rays(H,W,f,R):
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx=(xx+.5-W/2)/f; dy=-(yy+.5-H/2)/f; return dx,dy,dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]
@@ -40,14 +42,23 @@ def cardmask(C,R,f,H,W,grow=0):
     for p in CARD: a=R@(np.array(p)-C); q.append((a[0]/-a[2]*f+W/2-.5,-a[1]/-a[2]*f+H/2-.5))
     big=np.zeros((H*2,W*2),np.uint8); cv2.fillConvexPoly(big,np.round((np.array(q)*2+.5)*64).astype(np.int32),255,cv2.LINE_AA,6); m=cv2.resize(big,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)/255
     return cv2.dilate(m,np.ones((grow,grow))) if grow else m
-def plate(c,z,Z):
-    """the scene as if the card were not there: only its blurred surroundings, carried inwards"""
-    return None,None
+FACE={}; FLOW={}
+def face(k):
+    if k not in FACE:
+        z=np.load(f'{KF}/{k:04d}.npz'); c=cv2.imread(f'{KF}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; FACE[k]=(air(c,z['z'],SC).astype(np.float32),None,None,z['M'],float(z['F']))
+    return FACE[k]
+def between(ka,kb,T,f,g):
+    """the real background at an in-between moment: two neighbouring renders follow their measured motion"""
+    a,b=key(ka)[0],key(kb)[0]; H,W=a.shape[:2]; yy,xx=np.mgrid[0:H,0:W].astype(np.float32); s=f/g; X=(xx+.5-W/2)*s+W/2-.5; Y=(yy+.5-H/2)*s+H/2-.5
+    if (ka,kb) not in FLOW:
+        FLOW.clear(); G=lambda c:(np.clip(c,0,1).mean(-1)**.45*255).astype(np.uint8); d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1); FLOW[ka,kb]=[cv2.GaussianBlur(d.calc(p,q,None),(0,0),3) for p,q in((G(a),G(b)),(G(b),G(a)))]
+    ab,ba=[cv2.remap(q,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE) for q in FLOW[ka,kb]]
+    return cv2.remap(a,X-T*ab[...,0],Y-T*ab[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*(1-T)+cv2.remap(b,X-(1-T)*ba[...,0],Y-(1-T)*ba[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*T
 def key(k):
     if k not in D:
-        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; near=cv2.erode(Z_,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(EDGE,EDGE))) if EDGE else Z_; Z_=np.where((w_>0)|(near>Z_*.97),Z_,near).astype(np.float32); D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),*(plate(c,z['z'],Z_) if SC=='card' else (None,None)))
+        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; near=cv2.erode(Z_,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(EDGE,EDGE))) if EDGE else Z_; Z_=np.where((w_>0)|(near>Z_*.97),Z_,near).astype(np.float32); D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),None,None)
         for q in list(D):
-            if q<k-110: del D[q]
+            if q<k and ks.index(k)-ks.index(q)>2: del D[q]
     return D[k]
 def lerpcam(Ma,Mb,t):
     Ra,Rb=Ma[:3,:3],Mb[:3,:3]; Ca,Cb=-Ra.T@Ma[:3,3],-Rb.T@Mb[:3,3]; v,_=cv2.Rodrigues((Rb@Ra.T).astype(np.float64)); R=cv2.Rodrigues(v*t)[0]@Ra; return R,Ca,Cb
@@ -126,8 +137,11 @@ def frame(n):
     if SC=='card':
         # three layers: surroundings, the flat card (exact plane), and petals or lamps in front of it
         pd=cardplane(C,R,g,H,W).astype(np.float32); cm=cardmask(C,R,g,H,W); front=(Z<pd-.03)&(Z<2.6); front=cv2.morphologyEx(front.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)))
-        grown=cv2.dilate((cm>0).astype(np.uint8),np.ones((25,25)))>0; ring=grown&~(front>0)&(Z>pd-.05); tb=(np.abs(C[2]+rays(H,W,g,R)[2][...,2]*Z)<.02); bg=heal(img.astype(np.float32),(ring&~tb)|bad|((cm>0)&~(front>0))); ca=0; cw=0
-        for q,w0 in((A,1-T),(B,T)):
+        grown=cv2.dilate((cm>0).astype(np.uint8),np.ones((25,25)))>0; ring=grown&~(front>0)&(Z>pd-.05); tb=(np.abs(C[2]+rays(H,W,g,R)[2][...,2]*Z)<.02); ca=0; cw=0
+        if PL: img=bg=between(ka,kb,T,f,g)
+        else: bg=heal(img.astype(np.float32),(ring&~tb)|bad|((cm>0)&~(front>0)))
+        e=max(0,min(len(fs)-2,int(np.searchsorted(fs,n,side='right'))-1)); tf=(n-fs[e])/(fs[e+1]-fs[e])
+        for q,w0 in((face(fs[e]),1-tf),(face(fs[e+1]),tf)):
             if w0<=0: continue
             u,v,Q=warp(q,pd,0,0); ca=ca+cv2.remap(q[0],u,v,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*w0; cw+=w0
         fr=cv2.GaussianBlur(front.astype(np.float32),(3,3),0)[...,None]; m_=cm[...,None]; img=(bg*(1-m_)+ca/cw*m_)*(1-fr)+img*fr
