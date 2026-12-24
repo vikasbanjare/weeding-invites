@@ -6,7 +6,7 @@ K,SC,VW,OUT=sys.argv[1:5]; FPS=30; NF={'baba':240,'jait':210,'mahal':210,'card':
 KF=K; ls=lambda d:sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{d}/[0-9][0-9][0-9][0-9].npz')); fs=ks=ls(K); D={}
 EDGE=int(os.environ.get('EDGE','5')) # the soft rim of a thing travels with the thing, not with what lies behind it
 PL=SC=='card' and os.path.isdir(K.replace('card-','cardp-')) # the card scene also exists without its card: a true background every six frames
-DENSE=SC in('jait','mahal') and not os.environ.get('WARP') # real views so close together that the measured motion between them is enough
+DENSE=SC in('jait','mahal','baba') and not os.environ.get('WARP') # real views so close together that the measured motion between them is enough
 FL=json.load(open(f'{K}/flames_{SC}.json')); WAT={'jait':(-.72,-16.,11,-150,-62),'mahal':(-.10,-1.6,3.4,-34,-7.4)}.get(SC)
 if PL: K=K.replace('card-','cardp-'); ks=ls(K)
 LENS=dict(baba=(42,33,3.2),jait=(27,25,11),mahal=(30,27,8),card=(48,46,.75))[SC]; FOCUS=lambda M:{'baba':None,'jait':62,'mahal':26,'card':None}[SC]
@@ -140,7 +140,7 @@ def frame(n):
         (a,ma,wa),(b,mb,wb)=two; bo=(ma&mb).astype(np.float32); sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9),(W,H),interpolation=cv2.INTER_LINEAR); ra=sm(np.clip(a,0,1)*bo[...,None])+.004; rb=sm(np.clip(b,0,1)*bo[...,None])+.004; rt=np.clip(ra/rb,.55,1.8); soft=lambda p,o:np.where(o==0,p,cv2.GaussianBlur(cv2.erode(p,np.ones((5,5))).astype(np.float32),(5,5),0)*p)[...,None].astype(np.float32); fa=soft(ma,mb); fb=soft(mb,ma); na=((ma==0)&(mb==0))[...,None]
         A2=a*fa+b*rt*(1-fa); B2=b*fb+a/rt*(1-fb); A2=np.where(na,a,A2); B2=np.where(na,b,B2); img=A2*wa+B2*wb
     else: img=two[0][0]
-    if DENSE and kb-ka<=8:
+    if DENSE and kb-ka<=12:
         e=0. if wm is None else cv2.GaussianBlur(cv2.erode(wm.astype(np.uint8),np.ones((7,7))).astype(np.float32),(0,0),2); img=between(ka,kb,T,f,g,ox*e,oy*e)
     elif SC=='card':
         # three layers: surroundings, the flat card (exact plane), and petals or lamps in front of it
