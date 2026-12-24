@@ -66,3 +66,6 @@ body:before{content:"";position:fixed;left:50%;top:44%;width:14px;height:14px;ma
 @keyframes run{0%,100%{opacity:.2;transform:translateY(-2px)}35%{opacity:1;transform:translateY(2px)}}@media(prefers-reduced-motion:reduce){#down path{animation:none}}@media print{#down{display:none}}
 /* phones: the words stand above the scroll sign */
 @media(max-aspect-ratio:5/4) and (min-height:521px){#down{right:50%;transform:translate(50%,12px);bottom:max(14px,env(safe-area-inset-bottom))}#down.on{transform:translate(50%,0)}.say.left{bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px))}.say.cover{padding-bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}}
+@media(max-aspect-ratio:5/4) and (min-height:521px){.say.top.royal{top:max(76px,calc(env(safe-area-inset-top) + 72px))}}
+@media(max-aspect-ratio:5/4) and (min-height:521px){.say.top.royal{top:max(70px,calc(env(safe-area-inset-top) + 66px))}.say.top.royal p{font-size:.98em;line-height:1.28}.say.top.royal h2,:lang(hi) .say.top.royal h2{font-size:clamp(30px,8.6vw,42px);margin-top:0}}
+.flat #sound,.flat #down{display:none}

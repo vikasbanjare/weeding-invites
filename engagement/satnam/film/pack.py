@@ -34,8 +34,8 @@ for s in SC:
                 far=np.zeros(D[::-1],np.float32)
                 for x_,y_,z_,h_ in json.load(open(f'{d0}/flames_{s}.json')):
                     s_=h_/.066; q=R@(np.array([x_,y_,2*zw-z_+.02*s_])-C); k=f*s_/max(-q[2],.1)
-                    if q[2]<-.3 and k<4000: u_,v_=q[0]/-q[2]*f+D[0]/2,-q[1]/-q[2]*f+D[1]/2; cv2.ellipse(far,(int(u_*16),int(v_*16)),(int(max(1.5,.105*k)*16),int(max(2.,.115*k)*16)),0,0,360,1.,-1,cv2.LINE_AA,4)
-                wm=wm*(1-far)
+                    if q[2]<-.3 and k<4000: u_,v_=q[0]/-q[2]*f+D[0]/2,-q[1]/-q[2]*f+D[1]/2; cv2.ellipse(far,(int(u_*16),int(v_*16)),(int(max(1.5,.086*k)*16),int(max(2.,.105*k)*16)),0,0,360,1.,-1,cv2.LINE_AA,4)
+                wm=wm*(1-cv2.GaussianBlur(far,(0,0),2.5 if s=='mahal' else 1.2))
             mi=f'{d0}/{n:04d}_i.npz'
             if s in SKY and os.path.exists(mi): wm=cv2.GaussianBlur(wm*(1-cv2.dilate(cv2.resize(np.load(mi)['i'].astype(np.float32),D,interpolation=cv2.INTER_AREA),np.ones((3,3))).clip(0,1)),(0,0),1.)
         g=[cv2.resize(cv2.GaussianBlur(q.astype(np.float32),(0,0),6),D,interpolation=cv2.INTER_AREA) for q in z['g']] if 'g' in z and len(z['g']) else None
