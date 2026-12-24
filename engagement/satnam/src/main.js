@@ -35,6 +35,9 @@ async function run(W){
   addEventListener('click',e=>{if(e.target.closest('button,a')||s>.4||litT)return;pt(e);if(wick()<.24)kindle()});
   addEventListener('pointerdown',e=>{pt(e);touched=true;hand=0;if(now&&now[0]==='river'&&!e.target.closest('button,a')){const d=S.water(m.px,m.py,now[1]);if(d<9){const w=W.place(m.px,m.py,d,now[1]);S.ring(w[0],w[1],1);fx.drop&&fx.drop()}}},{passive:true});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mouse=touched=true;hand=0;document.body.style.cursor=!litT&&s<.4&&wick()<.24?'pointer':''}},{passive:true});addEventListener('touchmove',()=>{hand=0},{passive:true});
+  /* the way on: shown whenever the page rests, and it walks to the next place when it is touched */
+  const down=$('#down'),STOPS=[1.42,2.2,2.72,3.15,3.27,3.39,3.51,3.63,3.75,3.88,4.5,5.5,6.45,7.97];let rest=0,was=-1;down.onclick=()=>{if(S.phase!=='lit'&&!litT)return kindle();const to=STOPS.find(k=>k>toS(scrollY)+.04);if(to)go(to)};
+  const beckon=dt=>{rest=Math.abs(scrollY-was)>2||ride||follow?0:rest+dt;was=scrollY;down.classList.toggle('on',rest>(s<.3?3.2:1.3)&&s<7.4&&(s>.3||!litT))};
   $('#flag').onclick=e=>{flagT=1;fx.bell(7,1.2);e.currentTarget.textContent=SAY[lang].up;e.currentTarget.disabled=true};
   $('#again').onclick=()=>{flagT=0;const b=$('#flag');b.disabled=false;b.textContent=SAY[lang].raise;fresh=true;go(0)};
   const leave=()=>{if(left)return;left=true;root.classList.add('leaving');setTimeout(()=>location.href=open_.href,still?50:850)};open_.onclick=e=>{e.preventDefault();leave()};
@@ -60,7 +63,7 @@ async function run(W){
     mahal:(t,k)=>{const o=[];for(let i=0;i<34;i++){const a=A[i];o.push([mix(-8,8,a[0])+Math.sin(t*.3+a[3]*30)*.4,mix(-24,-5,a[1]),(a[2]*7+t*.12*(1+a[3]))%7+.2,.09,.45*k*(.5+.5*Math.sin(t*.8+a[0]*50)),a[3],5])}return o},
     card:(t,k)=>{const o=[];for(let i=0;i<30;i++){const a=A[i];o.push([mix(-.9,.9,a[0])+Math.sin(t*.25+a[3]*30)*.05,mix(-.9,.5,a[1]),(a[2]*1.4+t*.02*(1+a[3]))%1.4,.010+a[3]*.012,.5*k*(.5+.5*Math.sin(t*.9+a[0]*50)),a[3],5])}return o}};
   function step(dt){if(ride&&ride.at!=null&&Math.abs(scrollY-ride.at)>40)ride=null;if(ride){ride.t+=dt/ride.d;const k=clamp(ride.t),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;ride.at=mix(ride.a,ride.b,e);scrollTo(0,ride.at);if(k>=1)ride=null}
-    hand+=dt;const g=toS(scrollY);if(follow&&S.phase==='lit'&&S.rise>2.7){follow=0;if(g<.2){go(1.42,6.5);root.classList.add('off')}}if(!ride&&s<.2||s>.6)root.classList.remove('off');
+    hand+=dt;beckon(dt);const g=toS(scrollY);if(follow&&S.phase==='lit'&&S.rise>2.7){follow=0;if(g<.2){go(1.42,6.5);root.classList.add('off')}}if(!ride&&s<.2||s>.6)root.classList.remove('off');
     if(fresh&&s<.12&&!ride){fresh=false;litT=lit=0;S.reset();root.classList.remove('lit');lamps.fill(0)}s=still?g:damp(s,g,4,dt);if(g>.25&&!fresh&&!litT){litT=1;S.skip();root.classList.add('lit')}lit=damp(lit,litT,.9,dt);const a=s<3.04||s>4?-1:Math.min(6,Math.floor((s-LS(0)+.03)/.122));for(let i=0;i<7;i++)lamps[i]=damp(lamps[i],s>=4||a>=i?1:0,3.2,dt);if(a!==act){if(a>act&&a>=0){fx.bell(a);fx.flame()}act=a;teach.forEach((d,i)=>d.classList.toggle('now',i===Math.max(0,a)))}
     flag=damp(flag,Math.max(flagT,ss(5.72,5.9,s)),.8,dt);dawn=damp(dawn,flag>.35&&s>5?1:s<5?0:dawn,.85,dt);m.f=Math.max(0,m.f-dt*1.6);wind+=clamp(m.x-m.lx||0,-.2,.2)*.12;m.lx=m.x;const k=still?0:1;m.sx=damp(m.sx,(m.x+Math.sin(t*.33)*.34)*k,2.2,dt);m.sy=damp(m.sy,(m.y+Math.sin(t*.47+1)*.22)*k,2.2,dt);intro=still?1:Math.min(1,intro+dt/5);
     if(now){if(S.step(dt,now[0],now[1],{t,s,m,act:a,flag,dawn,hand,mouse,touched})){litT=1;fx.flame();[0,2,4,7].forEach((n,i)=>fx.bell(n,1-i*.17,i*.42))}glow(dt)}

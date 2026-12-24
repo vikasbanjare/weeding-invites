@@ -16,7 +16,7 @@ const HI=[['.lockup h1','<span>अविनाश</span><span class="w">सं�
 ['#cLabel','शुभ विवाह में शेष'],...['दिन','घंटे','मिनट','सेकंड'].map((t,i)=>[`#nums div:nth-child(${i+1}) span`,t]),
 ['.g>div:nth-child(1) .k','कार्यक्रम स्थल'],['.g>div:nth-child(1) h3','मलिक मंगलम'],['.g>div:nth-child(1) .k~p','दादर खुर्द रोड, कोरबा (छ.ग.)'],['#mapMain','रास्ता देखें'],['.g>div:nth-child(1) a[href^=tel]','फ़ोन करें'],
 ['.g>div:nth-child(2) .k','बारात एवं विवाह'],['.g>div:nth-child(2) h3','आस मंगलम'],['.g>div:nth-child(2) .k~p','दादर खुर्द, कोरबा। बारात रविवार, 31 जनवरी को सायं 5 बजे मलिक मंगलम से प्रस्थान करेगी।'],['#mapAas','रास्ता देखें'],['#calAll','सभी कार्यक्रम कैलेंडर में जोड़ें'],
-['.foot>p:first-child','विनीत'],['.foot .n','श्री जी. एल. बंजारे<br>श्रीमती संध्या बंजारे<br>विकास चंद्र बंजारे<br>एवं समस्त बंजारे परिवार'],['.foot .last','आपकी उपस्थिति ही हमारा सबसे बड़ा आशीर्वाद है']];
+['.foot>p:first-child','विनीत'],['.foot .n','श्री जी. एल. बंजारे<br>श्रीमती संध्या बंजारे<br>विकास चंद्र बंजारे<br>एवं समस्त बंजारे परिवार'],['#down span','नीचे स्क्रॉल कीजिए'],['.foot .last','आपकी उपस्थिति ही हमारा सबसे बड़ा आशीर्वाद है']];
 const SAY={en:{dear:n=>`Dear ${n}`,begun:'The celebrations have begun',title:document.title,other:'हिन्दी',cal:'Avinash weds Divya: '},hi:{dear:n=>`आदरणीय ${n}`,begun:'उत्सव आरंभ हो चुका है',title:'अविनाश संग दिव्या, 31 जनवरी 2027',other:'English',cal:'अविनाश संग दिव्या: ',ev:['मंडप एवं चुलमाटी','संगीत एवं मेहंदी','मायन एवं हरिद्रालेपन (हल्दी)','बारात एवं विवाह','स्वागत समारोह']}};
 const EN=HI.map(([q])=>$$(q).innerHTML);let l='en',guest='';
 const query=to=>{const p=new URLSearchParams();if(to)p.set('to',to);if(l==='hi')p.set('lang','hi');return p.size===0||!p.toString()?'':'?'+p};

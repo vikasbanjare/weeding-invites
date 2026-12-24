@@ -59,3 +59,10 @@ body:before{content:"";position:fixed;left:50%;top:44%;width:14px;height:14px;ma
 
 /* phones: these words stay in the open sky, clear of the tower */
 @media(max-aspect-ratio:5/4) and (min-height:521px){.say.top:has(h2.hi){top:max(2.6vh,20px)}.say.top h2.hi{max-width:calc(100% - 172px);margin-inline:auto;font-size:clamp(25px,7.4vw,46px)}.say.top:has(h2.hi) p{font-size:.95em;line-height:1.32;margin-top:.3em}}
+
+/* the sign that there is more below: three arrows running downward */
+#down{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:9px;min-height:50px;padding:5px 17px 5px 13px;border-radius:26px;border:1px solid rgba(255,243,220,.45);background:rgba(7,11,24,.55);color:var(--light);font:500 17px/1.1 Garamond,Tiro,serif;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .6s,transform .6s,visibility .6s}
+#down.on{opacity:1;visibility:visible;transform:none}#down i{display:block;height:34px}#down svg{display:block}#down path{animation:run 1.5s infinite}#down path:nth-child(2){animation-delay:.18s}#down path:nth-child(3){animation-delay:.36s}
+@keyframes run{0%,100%{opacity:.2;transform:translateY(-2px)}35%{opacity:1;transform:translateY(2px)}}@media(prefers-reduced-motion:reduce){#down path{animation:none}}@media print{#down{display:none}}
+/* phones: the words stand above the scroll sign */
+@media(max-aspect-ratio:5/4) and (min-height:521px){#down{right:50%;transform:translate(50%,12px);bottom:max(14px,env(safe-area-inset-bottom))}#down.on{transform:translate(50%,0)}.say.left{bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px))}.say.cover{padding-bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}}
