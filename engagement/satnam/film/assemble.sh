@@ -1,6 +1,6 @@
 # rebuild all frames and cut the film: assemble.sh <scratch> <v|h> <music> <out.mp4>
 SP=$1; V=$2; M=$3; O=$4; D=$(dirname $(readlink -f $0)); P=$SP/ve/bin/python; cd $SP/k; [ $V = v ] && S=1080x1920 || S=1920x1080
-for s in ${SCENES:-baba jait mahal card}; do for q in 0 1 2 3; do $P $D/rebuild.py $SP/k/$s-$V $s $V $SP/k/p_${s}_${V}_$q.mp4 part$q/4 & done; wait; for q in 0 1 2 3; do echo "file p_${s}_${V}_$q.mp4"; done > l_$s$V.txt; ffmpeg -y -loglevel error -f concat -safe 0 -i l_$s$V.txt -c copy c_${s}_$V.mp4; done
+for s in ${SCENES-baba jait mahal card}; do for q in 0 1 2 3; do $P $D/rebuild.py $SP/k/$s-$V $s $V $SP/k/p_${s}_${V}_$q.mp4 part$q/4 & done; wait; for q in 0 1 2 3; do echo "file p_${s}_${V}_$q.mp4"; done > l_$s$V.txt; ffmpeg -y -loglevel error -f concat -safe 0 -i l_$s$V.txt -c copy c_${s}_$V.mp4; done
 C(){ echo "[$1]format=rgba,fade=t=in:st=$2:d=1.1:alpha=1,fade=t=out:st=$3:d=0.9:alpha=1[t$1]"; }
 ffmpeg -y -loglevel error -i c_baba_$V.mp4 -i c_jait_$V.mp4 -i c_mahal_$V.mp4 -i c_card_$V.mp4 -loop 1 -framerate 30 -t 8 -i cap_baba_$V.png -loop 1 -framerate 30 -t 7 -i cap_jait_$V.png -loop 1 -framerate 30 -t 7 -i cap_mahal_$V.png -i $M -filter_complex "
 $(C 4 0.9 4.3);$(C 5 1.1 5);$(C 6 1.1 5);[0][t4]overlay=format=auto:shortest=1,settb=1/30[a];[1][t5]overlay=format=auto:shortest=1,settb=1/30[b];[2][t6]overlay=format=auto:shortest=1,settb=1/30[c];[3]tpad=stop_mode=clone:stop_duration=0,settb=1/30[d];

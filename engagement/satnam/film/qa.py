@@ -16,7 +16,7 @@ fl=np.abs(lum[2:]-2*lum[1:-1]+lum[:-2]); bad=[T(i+1) for i in np.where(fl>2.2)[0
 sh=[]; pan=[]
 for i in range(1,n,3):
     q=cv2.phaseCorrelate(fr[i-1][::2,::2],fr[i][::2,::2])[0]; pan.append(q)
-pan=np.array(pan); jerk=np.abs(np.diff(pan,axis=0)).max(1); jb=[T(3*i+1) for i in np.where(jerk>1.6)[0] if not dip(3*i+1) and not any(abs(3*i+1-c)<8 for c in cut)]; rule('smooth camera',len(jb)<=2,round(float(np.percentile(jerk,99)),2),'<=2 uneven steps',jb)
+pan=np.array(pan); jerk=np.abs(np.diff(pan,axis=0)).max(1); jb=[T(3*i+1) for i in np.where(jerk>1.6)[0] if not dip(3*i+1) and not any(abs(3*i+1-c)<8 for c in cut)]; rule('smooth camera',len(jb)<=2,len(jb),'<=2 uneven steps',jb)
 st=[]
 for i in range(int(fps),n-int(fps),int(fps*1.5)):
     raw=subprocess.check_output(['ffmpeg','-loglevel','error','-ss',str(i/fps),'-i',F,'-frames:v','1','-f','rawvideo','-pix_fmt','bgr24','-']); st.append((i,np.frombuffer(raw,np.uint8).reshape(H,W,3)))
