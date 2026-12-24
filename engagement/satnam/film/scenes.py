@@ -460,6 +460,13 @@ W_,H_=r.resolution_x*RES//100,r.resolution_y*RES//100
 def cammat(): bpy.context.view_layer.update(); return np.array(cam.matrix_world.inverted()),cd.lens/(36.)*(H_ if tall else W_)
 test=KEYS.startswith('test:'); KL=[float(x) for x in KEYS[5:].split(',')] if test else [int(x) for x in KEYS.split(',')]
 import OpenEXR
+if os.environ.get('MASK'): # exact map of petals, flowers and lamps, so they are never mistaken for open water
+    vl.use_pass_object_index=True; c.samples=6; c.use_adaptive_sampling=False; c.use_denoising=False; c.max_bounces=0; c.transparent_max_bounces=8
+    for o in bpy.data.objects: o.pass_index=1 if o.name.split('.')[0] in('p','m','fm','d','o','w') else 0
+    for k_ in KL:
+        nm=f'{OUT}/{k_:04d}'; place(k_/NF); ims=r.image_settings; ims.media_type='MULTI_LAYER_IMAGE'; ims.file_format='OPEN_EXR_MULTILAYER'; r.filepath=nm+'_i.exr'; bpy.ops.render.render(write_still=True); fe=OpenEXR.File(nm+'_i.exr',separate_channels=True); ch={f'{q.name()}.{n}':c_ for q in fe.parts for n,c_ in q.channels.items()}; n_=next(q for q in ch if 'Index' in q); i_=np.array(ch[n_].pixels,np.float32)>.01; np.savez_compressed(nm+'_i.npz',i=i_); os.remove(nm+'_i.exr'); print('MASK',nm,round(float(i_.mean()),4),flush=True)
+    sys.exit()
+if os.environ.get('PLATE'): bpy.data.objects['card'].visible_camera=False # the same scene with the card hidden from the lens; its shadow and reflection stay
 for k_ in KL:
     u=k_ if test else k_/NF; nm=f'{OUT}/{SCN}_{VW}_t{k_:.2f}' if test else f'{OUT}/{k_:04d}'
     if not test and os.path.exists(nm+'.npz') and os.path.exists(nm+'.png'): continue

@@ -54,7 +54,7 @@ export async function createPhoto(canvas,base){
   const pump=()=>{while(busy<4&&queue.length){const q=queue.shift();busy++;q().finally(()=>{busy--;pump()})}};
   function get(name,near){const id=set+'/'+name;if(T[id])return T[id];const o=T[id]={t:null,p:null};o.p=new Promise(ok=>queue.push(async()=>{try{const b=await(await fetch(`${base}/${id}.webp`)).blob(),im=await createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});if(T[id]!==o)return;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);const f=near?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);im.close();o.t=t}catch(e){delete T[id]}ok()}));pump();return o}
   const names=(s,k)=>s==='seven'?[s+k,s+k+'d',s+k+'p',s+k+'q']:[s+k,s+k+'d'];
-  const need=s=>Promise.all(J[s].k.flatMap(k=>names(s,k.n).map((n,i)=>get(n).p)));
+  const need=s=>!J[s]?Promise.resolve():Promise.all(J[s].k.flatMap(k=>names(s,k.n).map((n,i)=>get(n).p)));
   const first=s=>Promise.all(J[s].k.slice(0,2).flatMap(k=>names(s,k.n).map(n=>get(n).p)));
   function keep(list){for(const id in T){const s=id.split('/')[1].replace(/\d.*/,'');if(!id.startsWith(set+'/')||!list.includes(s)){if(T[id].t)gl.deleteTexture(T[id].t);delete T[id]}}}
   const metas={};async function size(w,h,dpr){W=canvas.width=Math.round(w*dpr);H=canvas.height=Math.round(h*dpr);const s=w/h<.86?'v':'h';if(s!==set){const m=metas[s]||(metas[s]=await(await fetch(`${base}/${s}/scenes.json`)).json());set=s;J=m;for(const id in T){if(T[id].t)gl.deleteTexture(T[id].t);delete T[id]}return true}return false}
@@ -63,14 +63,14 @@ export async function createPhoto(canvas,base){
     let r=[0,4,8].map(o=>[0,1,2].map(j=>mix(a.M[o+j],b.M[o+j],T0)));const n=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},x3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];r[2]=n(r[2]);r[0]=n(x3(r[1],r[2]));r[1]=x3(r[2],r[0]);return{a,b,T0,C,r,pos}};
   const col=r=>[r[0][0],r[1][0],r[2][0],r[0][1],r[1][1],r[2][1],r[0][2],r[1][2],r[2][2]],rowsOf=M=>col([M.slice(0,3),M.slice(4,7),M.slice(8,11)]);
   let cur=null;
-  function view(name,u,sway,zoom){const sc=J[name],c=camAt(sc,clamp(u)),am={river:.055,baba:.16,seven:.1,jnight:1.5,jait:1.6,mahal:.6,card:.07}[name];const C=c.C.map((q,j)=>q+c.r[0][j]*sway[0]*am-c.r[1][j]*sway[1]*am*.6);
+  function view(name,u,sway,zoom){const sc=J[name],c=camAt(sc,clamp(u)),am={river:.055,baba:.16,seven:.1,jnight:1.5,jait:1.6,mahal:.6,card:.035}[name];const C=c.C.map((q,j)=>q+c.r[0][j]*sway[0]*am-c.r[1][j]*sway[1]*am*.6);
     // lean toward what is being looked at, so the subject stays put
     const D={river:4,baba:5,seven:4.6,jnight:125,jait:125,mahal:30,card:2.3}[name],ax=sway[0]*am/D,ay=sway[1]*am*.6/D;const r=c.r.map(v=>v.slice());for(let j=0;j<3;j++){r[2][j]=c.r[2][j]+c.r[0][j]*ax-c.r[1][j]*ay;r[0][j]=c.r[0][j]-c.r[2][j]*ax;r[1][j]=c.r[1][j]+c.r[2][j]*ay}
     const A=W/H,z=1/((zoom||1)*1.05),fit=A>sc.A?[sc.A*.5*z*1,sc.A/A*.5*z]:[A*.5*z,.5*z];return{sc,c,C,r,R:col(r),fit,F:sc.F}}
   const uni=(p,v,t,al)=>{gl.useProgram(p.p);gl.uniform3fv(p.u.C,v.C);gl.uniformMatrix3fv(p.u.R,false,v.R);gl.uniform1f(p.u.F,v.F);gl.uniform2fv(p.u.fit,v.fit);if(p.u.t)gl.uniform1f(p.u.t,t);if(p.u.alpha)gl.uniform1f(p.u.alpha,al)};
   const bind=(p,n,i,o)=>{if(!p.u[n])return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,o||tex1);gl.uniform1i(p.u[n],i)};
   /* o: {t,u,alpha,amb,lit,lamps,sway,zoom,gain,lights:[[x,y,z,size,l,seed,kind]],flag} -> false while pictures are still on their way */
-  function scene(name,o){const v=view(name,o.u||0,o.sway||[0,0],o.zoom),{sc,c}=v,t=o.t,g=(k,x)=>get(name+k.n+x).t;let a=c.a,b=c.b,m=c.T0;const ok=k=>g(k,'')&&g(k,'d')&&(name!=='seven'||g(k,'p')&&g(k,'q'));if(!ok(a)&&!ok(b)){const alt=sc.k.filter(ok);if(!alt.length)return false;a=b=alt[0];m=0}else if(!ok(a)){a=b}else if(!ok(b)){b=a}
+  function scene(name,o){if(!J[name])return false;const v=view(name,o.u||0,o.sway||[0,0],o.zoom),{sc,c}=v,t=o.t,g=(k,x)=>get(name+k.n+x).t;let a=c.a,b=c.b,m=c.T0;const ok=k=>g(k,'')&&g(k,'d')&&(name!=='seven'||g(k,'p')&&g(k,'q'));if(!ok(a)&&!ok(b)){const alt=sc.k.filter(ok);if(!alt.length)return false;a=b=alt[0];m=0}else if(!ok(a)){a=b}else if(!ok(b)){b=a}
     const al=o.alpha??1,fl=.085*(Math.sin(t*7.3)*.45+Math.sin(t*12.9+2)*.3+Math.sin(t*3.1+1)*.25);
     ztarget();const mh=mesh(sc.A);gl.bindFramebuffer(gl.FRAMEBUFFER,zf);gl.viewport(0,0,zw,zh);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);uni(Z0,v,t,1);gl.uniform1f(Z0.u.asp,sc.A);gl.uniform2fv(Z0.u.cell,mh.cell);gl.bindVertexArray(mh.va);
     for(const k of a===b?[a]:m<.001?[a]:m>.999?[b]:[a,b]){bind(Z0,'dA',0,g(k,'d'));gl.uniform3fv(Z0.u.CA,c.pos(k));gl.uniformMatrix3fv(Z0.u.RA,false,rowsOf(k.M));gl.uniform2f(Z0.u.rA,k.a,k.b);gl.drawElements(gl.TRIANGLES,mh.n,gl.UNSIGNED_INT,0)}

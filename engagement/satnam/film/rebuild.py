@@ -1,14 +1,51 @@
 """Rebuilds every film frame from path traced key views: exact depth moves the pixels, mirrored water keeps its own virtual depth,
 flames, flicker, ripples and the flag are live.   python rebuild.py <keydir> <scene> <v|h> <out.mp4> [frames|a,b,c] """
 import sys,os,glob,json,math,subprocess,numpy as np,cv2
-from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air
+from numba import njit,prange; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from air import air,depth
 K,SC,VW,OUT=sys.argv[1:5]; FPS=30; NF={'baba':240,'jait':210,'mahal':210,'card':210}[SC]; cv2.setNumThreads(2)
-ks=sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{K}/[0-9]*.npz')); D={}
+ks=sorted(int(os.path.basename(p)[:-4]) for p in glob.glob(f'{K}/[0-9][0-9][0-9][0-9].npz')); D={}
+EDGE=int(os.environ.get('EDGE','5')) # the soft rim of a thing travels with the thing, not with what lies behind it
 FL=json.load(open(f'{K}/flames_{SC}.json')); WAT={'jait':(-.72,-16.,11,-150,-62),'mahal':(-.10,-1.6,3.4,-34,-7.4)}.get(SC)
 LENS=dict(baba=(42,33,3.2),jait=(27,25,11),mahal=(30,27,8),card=(48,46,.75))[SC]; FOCUS=lambda M:{'baba':None,'jait':62,'mahal':26,'card':None}[SC]
+def rays(H,W,f,R):
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx=(xx+.5-W/2)/f; dy=-(yy+.5-H/2)/f; return dx,dy,dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]
+def water(z,M,f,extra=0):
+    if not WAT: return np.zeros(z.shape,bool)
+    zw,yp,px,y0,y1=WAT; R=M[:3,:3]; C=-R.T@M[:3,3]; dx,dy,d=rays(*z.shape,f,R); P=C+d*z[...,None]; return (np.abs(P[...,2]-zw)<.0045+.00065*z)&(np.abs(P[...,0])<px)&(P[...,1]>y0)&(P[...,1]<y1)
+def mirrors(R,C,f,H,W,grow=1.):
+    """which lamp's own reflection covers each water pixel (0 = none)"""
+    m=np.zeros((H,W),np.float32)
+    if not WAT: return m
+    zw=WAT[0]; L=[]
+    for i,(x,y,z,h) in enumerate(FL):
+        s_=h/.066; 
+        if z>zw+.13*s_+.05: continue
+        q=R@(np.array([x,y,2*zw-z-.012*s_])-C)
+        if q[2]<-.3: L.append((-q[2],i+1,q[0]/-q[2]*f+W/2,-q[1]/-q[2]*f+H/2,s_*f/-q[2]))
+    for d,i,u,v,k in sorted(L,reverse=True):
+        if -200<u<W+200 and -200<v<H+200: v0=v-.045*k; [cv2.ellipse(m,(int(u*16),int(a*16)),(max(8,int(b*k*grow*16)),max(8,int(e*k*grow*16))),0,0,360,float(i),-1,cv2.LINE_8,4) for a,b,e in((v-.050*k,.073,.040),(v0+.062*k,.017,.052))]
+    return m
+def heal(img,bad):
+    """replace marked pixels with what surrounds them, coarse to fine"""
+    w=(~bad).astype(np.float32); out=img*w[...,None] if img.ndim==3 else img*w; pyr=[(out,w)]
+    while min(pyr[-1][1].shape)>12: a,b=pyr[-1]; pyr.append((cv2.pyrDown(a),cv2.pyrDown(b)))
+    a,b=pyr[-1]; cur=a/np.maximum(b,1e-4)[...,None] if a.ndim==3 else a/np.maximum(b,1e-4)
+    for a,b in pyr[-2::-1]: up=cv2.resize(cur,(b.shape[1],b.shape[0]),interpolation=cv2.INTER_LINEAR); k=np.clip(b,0,1); k=k[...,None] if a.ndim==3 else k; cur=a+up*(1-k)
+    return cur
+TL=math.radians(74); CARD=[(x,y*math.cos(TL),.012+y*math.sin(TL)) for x,y in((-.351,-.001),(.351,-.001),(.351,1.001),(-.351,1.001))]
+def cardplane(C,R,f,H,W):
+    n=np.array([0,-math.sin(TL),math.cos(TL)]); p0=np.array([0,0,.012]); dx,dy,d=rays(H,W,f,R); return (n@(p0-C))/(d@n)
+def cardmask(C,R,f,H,W,grow=0):
+    S=8; m=np.zeros((H,W),np.float32); q=[]
+    for p in CARD: a=R@(np.array(p)-C); q.append((a[0]/-a[2]*f+W/2-.5,-a[1]/-a[2]*f+H/2-.5))
+    big=np.zeros((H*2,W*2),np.uint8); cv2.fillConvexPoly(big,np.round((np.array(q)*2+.5)*64).astype(np.int32),255,cv2.LINE_AA,6); m=cv2.resize(big,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)/255
+    return cv2.dilate(m,np.ones((grow,grow))) if grow else m
+def plate(c,z,Z):
+    """the scene as if the card were not there: only its blurred surroundings, carried inwards"""
+    return None,None
 def key(k):
     if k not in D:
-        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); D[k]=(c,z['z'].astype(np.float32),l,z['M'],float(z['F']))
+        z=np.load(f'{K}/{k:04d}.npz'); c=cv2.imread(f'{K}/{k:04d}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; c=air(c,z['z'],SC).astype(np.float32); l=z['l'].astype(np.float32); l=cv2.GaussianBlur(l,(0,0),5); M_,F_=z['M'],float(z['F']); w_=water(z['z'],M_,F_); mi=f'{K}/{k:04d}_i.npz'; w_=w_&(cv2.dilate(np.load(mi)['i'].astype(np.uint8),np.ones((3,3)))==0) if os.path.exists(mi) else w_; Z_=np.where(cv2.dilate(w_.astype(np.uint8),np.ones((3,3)))>0,np.minimum(z['z'],3000),depth(z['z'],SC)).astype(np.float32); R_=M_[:3,:3]; near=cv2.erode(Z_,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(EDGE,EDGE))) if EDGE else Z_; Z_=np.where((w_>0)|(near>Z_*.97),Z_,near).astype(np.float32); D[k]=(c,Z_,l,M_,F_,cv2.erode(w_.astype(np.uint8),np.ones((5,5))).astype(np.float32),mirrors(R_,-R_.T@M_[:3,3],F_,*c.shape[:2],1.2),w_.astype(np.uint8),*(plate(c,z['z'],Z_) if SC=='card' else (None,None)))
         for q in list(D):
             if q<k-110: del D[q]
     return D[k]
@@ -17,7 +54,7 @@ def lerpcam(Ma,Mb,t):
 def poses():
     P={}; R=[key(k)[3] for k in ks]; C=np.array([-m[:3,:3].T@m[:3,3] for m in R]); return C
 @njit(parallel=False,fastmath=True)
-def splat(z,fx,cx,cy,R,t,H,W,out):
+def splat(z,lab,fx,gx,cx,cy,R,t,H,W,out,ol):
     for y in range(0,H):
         for x in range(0,W):
             d=z[y,x]
@@ -25,11 +62,11 @@ def splat(z,fx,cx,cy,R,t,H,W,out):
             a=(x+.5-cx)/fx*d; b=-(y+.5-cy)/fx*d; c=-d
             X=R[0,0]*a+R[0,1]*b+R[0,2]*c+t[0]; Y=R[1,0]*a+R[1,1]*b+R[1,2]*c+t[1]; Z=-(R[2,0]*a+R[2,1]*b+R[2,2]*c+t[2])
             if Z<=.01: continue
-            u=X/Z*fx+cx-.5; v=-Y/Z*fx+cy-.5; i=int(math.floor(u)); j=int(math.floor(v))
+            u=X/Z*gx+cx-.5; v=-Y/Z*gx+cy-.5; i=int(math.floor(u)); j=int(math.floor(v))
             for q in range(2):
                 for p in range(2):
                     ii=i+p; jj=j+q
-                    if 0<=ii<W and 0<=jj<H and Z<out[jj,ii]: out[jj,ii]=Z
+                    if 0<=ii<W and 0<=jj<H and Z<out[jj,ii]*(1. if ol[jj,ii]==lab[y,x] else .9985): out[jj,ii]=Z; ol[jj,ii]=lab[y,x]
 def noise1(t,s): return math.sin(t*7.3+s*3.1)*.45+math.sin(t*12.9+s*5.7)*.3+math.sin(t*3.1+s*1.3)*.25
 def flame_sprite(h,t,s):
     n=max(8,int(h*2.7)); w=max(8,int(h*1.7)); y,x=np.mgrid[0:n,0:w].astype(np.float32); y=1-(y+.5)/n; x=(x+.5)/w*2-1; hh=.80*(1+.10*noise1(t,s)); yy=y/hh; sway=(.20*noise1(t*.6,s+4)+.12*np.sin(y*5-t*9+s))*y*y; Y=np.clip(yy,1e-4,1); r=.50*Y**.5*(1-Y)**.72*1.75+1e-4; q=np.abs(x-sway)/r; body=np.exp(-(q**2.6)*1.25)*(yy<1)*np.clip((1-yy)/.12,0,1)*np.clip(yy/.05,0,1); core=np.exp(-(q/.62)**2.2)*np.clip((.86-yy)/.35,0,1)*np.clip((yy-.10)/.2,0,1); base=np.exp(-(q/1.1)**2)*np.exp(-((yy-.07)/.075)**2)
@@ -57,28 +94,52 @@ def frame(n):
     Cs=frame.C; tt=np.array(ks,float); C=np.array([np.interp(n,tt,Cs[:,q]) for q in range(3)]); 
     j=i; p0,p1,p2,p3=Cs[max(j-1,0)],Cs[j],Cs[j+1],Cs[min(j+2,len(ks)-1)]; m0=(p2-p0)/(2 if j>0 else 1); m1=(p3-p1)/(2 if j+2<len(ks) else 1); h=T; C=(2*h**3-3*h*h+1)*p1+(h**3-2*h*h+h)*m0+(-2*h**3+3*h*h)*p2+(h**3-h*h)*m1
     if T==0: C=p1
-    cx,cy=W/2,H/2; Z=np.full((H,W),1e9,np.float32)
-    for q in(A,B): Rq,tq=q[3][:3,:3],q[3][:3,3]; Cq=-Rq.T@tq; Rr=R@Rq.T; tr=R@(Cq-C); splat(q[1],f,cx,cy,Rr,tr,H,W,Z)
+    cx,cy=W/2,H/2; Z=np.full((H,W),1e9,np.float32); lb=np.zeros((H,W),np.uint8)
+    g=f*1.03
+    for q in(A,B): Rq,tq=q[3][:3,:3],q[3][:3,3]; Cq=-Rq.T@tq; Rr=R@Rq.T; tr=R@(Cq-C); splat(q[1],q[7],f,g,cx,cy,Rr,tr,H,W,Z,lb)
     hole=Z>1e8
     if hole.any(): Zf=np.where(hole,0,Z); fill=cv2.dilate(Zf,np.ones((9,9))); fill[fill==0]=2500; Z=np.where(hole,fill,Z)
-    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx=(xx+.5-cx)/f; dy=-(yy+.5-cy)/f; Zu=Z; ox=oy=0.; wm=None
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); dx=(xx+.5-cx)/g; dy=-(yy+.5-cy)/g; Zu=Z; ox=oy=0.; wm=None
     if WAT:
-        zw,yp,px,y0,y1=WAT; dw=dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]; wz=C[2]+dw[...,2]*Z; wx=C[0]+dw[...,0]*Z; wy=C[1]+dw[...,1]*Z; wm=(np.abs(wz-zw)<.012+.0006*Z)&(np.abs(wx)<px)&(wy>y0)&(wy<y1); vd=(yp-C[1])/np.maximum(dw[...,1],1e-3); Zu=np.where(wm,vd,Z).astype(np.float32); sc=(3. if SC=='mahal' else 1.1); g=np.sin(wx*sc*1.7+wy*sc*.9+t*1.7)*.5+np.sin(wx*sc*-2.3+wy*sc*2.1-t*2.3)*.35+np.sin(wy*sc*4.1+wx*sc*.6+t*3.1)*.25; am=np.where(wm,(26. if SC=='mahal' else 60.)/Z,0)*(H/1920 if VW=='v' else H/1080); wmb=cv2.erode(wm.astype(np.uint8),np.ones((3,3)))>0; ox=(g*am*.55*wmb).astype(np.float32); oy=(np.cos(wy*sc*3.3-t*2.1+wx*.7)*am*.9*wmb).astype(np.float32)
-    acc=0;ws=0;lm=0
+        zw,yp,px,y0,y1=WAT; dw=dx[...,None]*R[0]+dy[...,None]*R[1]-R[2]; wz=C[2]+dw[...,2]*Z; wx=C[0]+dw[...,0]*Z; wy=C[1]+dw[...,1]*Z; lw=cv2.medianBlur(lb,3)>0; wm=(lw|((np.abs(wz-zw)<.02+.0020*Z)&hole))&(np.abs(wz-zw)<.06+.004*Z)&(np.abs(wx)<px)&(wy>y0)&(wy<y1); mt=np.where(wm,mirrors(R,C,g,H,W),0); ly=np.array([yp]+[q[1] for q in FL],np.float32)[mt.astype(int)]; vd=(ly-C[1])/np.maximum(dw[...,1],1e-3); Z=np.where(wm,(zw-C[2])/np.minimum(dw[...,2],-1e-4),Z).astype(np.float32); Zu=np.where(wm,vd,Z).astype(np.float32); sc=(3. if SC=='mahal' else 1.1); gn=np.sin(wx*sc*1.7+wy*sc*.9+t*1.7)*.5+np.sin(wx*sc*-2.3+wy*sc*2.1-t*2.3)*.35+np.sin(wy*sc*4.1+wx*sc*.6+t*3.1)*.25; am=np.where(wm,(26. if SC=='mahal' else 60.)/Z,0)*(H/1920 if VW=='v' else H/1080); wmb=cv2.erode(wm.astype(np.uint8),np.ones((3,3)))>0; ox=(gn*am*.55*wmb).astype(np.float32); oy=(np.cos(wy*sc*3.3-t*2.1+wx*.7)*am*.9*wmb).astype(np.float32)
+    acc=0;ws=0;lm=0; two=[]; good=np.zeros((H,W),bool)
+    def warp(q,Zx,ox,oy):
+        Rq,tq=q[3][:3,:3],q[3][:3,3]; Rr=Rq@R.T; tr=Rq@C+tq; a,b,c=dx*Zx,dy*Zx,-Zx; X=Rr[0,0]*a+Rr[0,1]*b+Rr[0,2]*c+tr[0]; Y=Rr[1,0]*a+Rr[1,1]*b+Rr[1,2]*c+tr[1]; Q=np.maximum(-(Rr[2,0]*a+Rr[2,1]*b+Rr[2,2]*c+tr[2]),.01); return (X/Q*f+cx-.5+ox).astype(np.float32),(-Y/Q*f+cy-.5+oy).astype(np.float32),Q
+    vir={}; anyuse=np.zeros((H,W),bool)
+    if wm is not None:
+        for q,w0 in((A,1-T),(B,T)):
+            if w0<=0: continue
+            u2,v2,_=warp(q,Zu,ox,oy); kw=cv2.remap(q[5],u2,v2,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)>.98; mk=cv2.remap(q[6],u2,v2,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE); use=wm&kw&np.where(mt>0,(mk==mt)|(mk==0),mk==0); use&=(u2>1)&(v2>1)&(u2<W-2)&(v2<H-2); vir[id(q)]=(u2,v2,use); anyuse|=use
     for q,w0 in((A,1-T),(B,T)):
         if w0<=0: continue
-        Rq,tq=q[3][:3,:3],q[3][:3,3]; Rr=Rq@R.T; tr=Rq@C+tq; a,b,c=dx*Zu,dy*Zu,-Zu; X=Rr[0,0]*a+Rr[0,1]*b+Rr[0,2]*c+tr[0]; Y=Rr[1,0]*a+Rr[1,1]*b+Rr[1,2]*c+tr[1]; Q=-(Rr[2,0]*a+Rr[2,1]*b+Rr[2,2]*c+tr[2]); Q=np.maximum(Q,.01); u=(X/Q*f+cx-.5+ox).astype(np.float32); v=(-Y/Q*f+cy-.5+oy).astype(np.float32)
-        col=cv2.remap(q[0],u,v,cv2.INTER_CUBIC if w0<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); zs=cv2.remap(q[1],u,v,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE); ok=np.abs(np.minimum(zs,2500)-Q)<.03*Q+.03
-        if wm is not None: ok|=wm
-        inb=(u>0)&(v>0)&(u<W-1)&(v<H-1); w=w0*(ok*1.+.004)*(inb*1.+.0005); w=cv2.GaussianBlur(w.astype(np.float32),(3,3),0)+1e-6; acc=acc+col*w[...,None]; ws=ws+w; lm=lm+cv2.remap(q[2],u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*w
-    img=acc/ws[...,None]; lm=lm/ws; k=.085*noise1(t,0)+.07*noise1(t,3)*np.cos(xx/W*4.4+1)+.05*noise1(t,7)*np.sin(xx/W*7); img=img*(1+(lm*k)[...,None])
-    if SC=='jait': flag(img,R,C,f,W,H,t,None)
-    glow=np.zeros_like(img); Fm=LENS[VW=='h']; N=LENS[2]; fd=FOCUS(None)
+        u,v,Q=warp(q,Z,0,0); zs=cv2.remap(q[1],u,v,cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE); ok=np.abs(np.minimum(zs,2500)-np.minimum(Q,2500))<.03*Q+.03
+        if wm is not None: # mirrored things: only where the key view really shows open water, otherwise the surface itself
+            u2,v2,use=vir[id(q)]; u=np.where(use,u2,u); v=np.where(use,v2,v); ok=np.where(wm,use|(ok&~anyuse&(cv2.remap(q[5],u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)>.5)),ok)
+        inb=(u>0)&(v>0)&(u<W-1)&(v<H-1); ok=ok&inb; good|=ok; col=cv2.remap(q[0],u,v,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); two.append((col,cv2.erode(ok.astype(np.uint8),np.ones((3,3))),w0)); w=w0*(ok*1.+.0005); w=cv2.GaussianBlur(w.astype(np.float32),(3,3),0)+1e-6; ws=ws+w; lm=lm+cv2.remap(q[2],u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)*w
+    bad=cv2.dilate((~good).astype(np.uint8),np.ones((3,3)))>0
+    lm=lm/ws
+    if len(two)==2:
+        # where one view cannot see, the other stands in, brought to the same brightness first
+        (a,ma,wa),(b,mb,wb)=two; bo=(ma&mb).astype(np.float32); sm=lambda x:cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9),(W,H),interpolation=cv2.INTER_LINEAR); ra=sm(np.clip(a,0,1)*bo[...,None])+.004; rb=sm(np.clip(b,0,1)*bo[...,None])+.004; rt=np.clip(ra/rb,.55,1.8); soft=lambda p,o:np.where(o==0,p,cv2.GaussianBlur(cv2.erode(p,np.ones((5,5))).astype(np.float32),(5,5),0)*p)[...,None].astype(np.float32); fa=soft(ma,mb); fb=soft(mb,ma); na=((ma==0)&(mb==0))[...,None]
+        A2=a*fa+b*rt*(1-fa); B2=b*fb+a/rt*(1-fb); A2=np.where(na,a,A2); B2=np.where(na,b,B2); img=A2*wa+B2*wb
+    else: img=two[0][0]
+    if SC=='card':
+        # three layers: surroundings, the flat card (exact plane), and petals or lamps in front of it
+        pd=cardplane(C,R,g,H,W).astype(np.float32); cm=cardmask(C,R,g,H,W); front=(Z<pd-.03)&(Z<2.6); front=cv2.morphologyEx(front.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)))
+        grown=cv2.dilate((cm>0).astype(np.uint8),np.ones((25,25)))>0; ring=grown&~(front>0)&(Z>pd-.05); tb=(np.abs(C[2]+rays(H,W,g,R)[2][...,2]*Z)<.02); bg=heal(img.astype(np.float32),(ring&~tb)|bad|((cm>0)&~(front>0))); ca=0; cw=0
+        for q,w0 in((A,1-T),(B,T)):
+            if w0<=0: continue
+            u,v,Q=warp(q,pd,0,0); ca=ca+cv2.remap(q[0],u,v,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)*w0; cw+=w0
+        fr=cv2.GaussianBlur(front.astype(np.float32),(3,3),0)[...,None]; m_=cm[...,None]; img=(bg*(1-m_)+ca/cw*m_)*(1-fr)+img*fr
+    elif bad.any(): img=heal(img.astype(np.float32),bad)
+    k=0.; k=.085*noise1(t,0)+.07*noise1(t,3)*np.cos(xx/W*4.4+1)+.05*noise1(t,7)*np.sin(xx/W*7); img=img*(1+(lm*k)[...,None])
+    if SC=='jait': flag(img,R,C,g,W,H,t,None)
+    img=img.astype(np.float32); glow=np.zeros_like(img); Fm=LENS[VW=='h']; N=LENS[2]; fd=FOCUS(None)
     if fd is None: fd=float(np.linalg.norm(C-(np.array([0,-.1,1.75]) if SC=='baba' else np.array([0,.12,.5]))))-.03
     for s_,(x,y,z,h) in enumerate(FL):
-        u,v,Zv=proj(R,C,f,W,H,(x,y,z))
+        u,v,Zv=proj(R,C,g,W,H,(x,y,z))
         if Zv<.1 or not(-60<u<W+60 and -60<v<H+90): continue
-        px=h*f/Zv
+        px=h*g/Zv
         if px<2.2: 
             if 0<=int(u)<W and 0<=int(v-1)<H and Z[int(v-1),int(u)]>Zv*.985: cv2.circle(img,(int(u*8),int((v-px/2)*8)),int(px*4),(.35,.72,1.),-1,cv2.LINE_AA,3); cv2.circle(glow,(int(u),int(v-px/2)),1,(.3,.6,1.),-1)
             continue
