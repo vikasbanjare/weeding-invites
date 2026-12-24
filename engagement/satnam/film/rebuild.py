@@ -22,7 +22,7 @@ def mirrors(R,C,f,H,W,grow=1.):
         q=R@(np.array([x,y,2*zw-z-.012*s_])-C)
         if q[2]<-.3: L.append((-q[2],i+1,q[0]/-q[2]*f+W/2,-q[1]/-q[2]*f+H/2,s_*f/-q[2]))
     for d,i,u,v,k in sorted(L,reverse=True):
-        if -200<u<W+200 and -200<v<H+200: v0=v-.045*k; [cv2.ellipse(m,(int(u*16),int(a*16)),(max(8,int(b*k*grow*16)),max(8,int(e*k*grow*16))),0,0,360,float(i),-1,cv2.LINE_8,4) for a,b,e in((v0,.084,.052),(v0+.062*k,.021,.055))]
+        if -200<u<W+200 and -200<v<H+200: v0=v-.045*k; [cv2.ellipse(m,(int(u*16),int(a*16)),(max(8,int(b*k*grow*16)),max(8,int(e*k*grow*16))),0,0,360,float(i),-1,cv2.LINE_8,4) for a,b,e in((v-.050*k,.073,.040),(v0+.062*k,.017,.052))]
     return m
 def heal(img,bad):
     """replace marked pixels with what surrounds them, coarse to fine"""
