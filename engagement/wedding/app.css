@@ -90,3 +90,5 @@ body:not(.locked) #lang{position:fixed;top:auto;right:76px;bottom:19px;box-shado
 #down.on{opacity:1;visibility:visible;transform:none}#down i{display:block;height:34px}#down svg{display:block}#down path{animation:run 1.5s infinite}#down path:nth-child(2){animation-delay:.18s}#down path:nth-child(3){animation-delay:.36s}
 @keyframes run{0%,100%{opacity:.2;transform:translateY(-2px)}35%{opacity:1;transform:translateY(2px)}}@media(prefers-reduced-motion:reduce){#down path{animation:none}}@media print{#down{display:none}}
 #down.small{padding:5px 13px;}#down.small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#dear2{font:400 clamp(27px,3.2vw,40px)/1.2 Bellefair,Tiro,serif;color:var(--wine);margin-bottom:.3em;overflow-wrap:anywhere}#note{font-style:italic;max-width:30em;margin:0 auto 1.6em;overflow-wrap:anywhere}#dear2:has(+#note[hidden]){margin-bottom:1em}:lang(hi) #note{font-style:normal}[hidden]{display:none!important}

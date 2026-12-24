@@ -20,7 +20,7 @@ async function run(W){
   let ride=null;const go=(to,d)=>{if(still)return scrollTo(0,toY(to));ride={a:scrollY,b:toY(to),t:0,d:d||clamp(Math.abs(toY(to)-scrollY)/innerHeight*.9,1.1,4)}};
   for(const e of['wheel','touchstart','keydown'])addEventListener(e,()=>ride=null,{passive:true});
   const S=createSpark(W,still);
-  const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){const u=new URL(open_.href);u.searchParams.set('to',guest);open_.href=u.href}
+  const fx=createSound(),guest=(new URLSearchParams(location.search).get('to')||'').slice(0,60);if(guest){const u=new URL(open_.href);u.searchParams.set('to',guest);open_.href=u.href}for(const k of['ev','note']){const v=new URLSearchParams(location.search).get(k);if(v){const u=new URL(open_.href);u.searchParams.set(k,v.slice(0,180));open_.href=u.href}}
   const song=$('#song'),snd=$('#sound');let want=false,fresh=false,quiet=false;try{quiet=sessionStorage.getItem('quiet')==='1'}catch(e){}
   /* the music starts by itself; where the browser first wants a touch, the very first one starts it. Whoever stops it is left in peace */
   const show=on=>{want=on;snd.setAttribute('aria-pressed',on)},GO=['pointerup','touchend','click','keydown'],first=e=>{if(!e.target.closest?.('#sound'))sing()},arm=on=>GO.forEach(n=>on?addEventListener(n,first,{capture:true,passive:true}):removeEventListener(n,first,{capture:true}));
