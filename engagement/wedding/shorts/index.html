@@ -3,5 +3,5 @@
 <body><div id="stage"></div><script src="paint.js"></script><script src="shorts/maps.js"></script><script src="shorts/kit.js"></script><script src="shorts/films-canvas.js"></script><script src="shorts/films-dom.js"></script><script>
 /* index.html?f=baraat|gold|popup|gond|moon|doors|marigold  plays a film; &v=h is the wide version; &hold waits for seek(t) (used by render.js) */
 const Q=new URLSearchParams(location.search),FILM=FILMS[Q.get('f')||'baraat'],DUR=FILM.dur,FPS=FILM.fps||30;
-FILM.init(document.getElementById('stage')).then(async()=>{MI=await load('mist.webp');await document.fonts.ready;window.seek=t=>FILM.draw(t);seek(0);window.OK=1;if(!Q.has('hold')){const z=performance.now();(function f(n){seek(((n-z)/1000)%DUR);requestAnimationFrame(f)})(z)}});
+FILM.init(document.getElementById('stage')).then(async()=>{MI=await load('mist.webp');await document.fonts.ready;window.seek=t=>FILM.draw(t);seek(0);(FILM.in||[]).forEach(t=>seek(t+1));seek(0);/* learn where the words are */window.OK=1;if(!Q.has('hold')){const z=performance.now();(function f(n){seek(((n-z)/1000)%DUR);requestAnimationFrame(f)})(z)}});
 </script></body></html>
