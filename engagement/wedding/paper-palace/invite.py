@@ -109,7 +109,7 @@ TM={'gold':('#f0b952','#ffe3a0',.24,1.),'cream':('#fff1d8',None,.55,0.),'rose':(
 def text(page,i,z,root,t0,t1,maxw=2.60,x=0.,sc=1.):
     q=TX[page][i]; w=q['x1']-q['x0']; s=min(sc,maxw/w); key=q['color']; h,h2,ro,me=TM[key]; m=bpy.data.materials.new('tx'); m.use_nodes=True; t=m.node_tree; p=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value=(*hexc(h),1); p.inputs['Roughness'].default_value=ro; p.inputs['Metallic'].default_value=me; m.surface_render_method='DITHERED'
     p.inputs['Emission Color'].default_value=(*hexc('#ffc766' if me else h),1); p.inputs['Emission Strength'].default_value=.20 if me else .34
-    big=q['size']*s>.25; o=shape('txt',q['c'],m,.030 if big else .010,.0055 if big else .0012,(x-(q['x0']+q['x1'])/2*s,-.30,z-(q['y0']+q['y1'])/2*s),root,s,res=2 if big else 0); o.visible_shadow=big; b=o.location.copy()
+    big=q['size']*s>.25 or q['size']>.35; o=shape('txt',q['c'],m,.030 if big else .010,.0055 if big else .0012,(x-(q['x0']+q['x1'])/2*s,-.30,z-(q['y0']+q['y1'])/2*s),root,s,res=2 if big else 0); o.visible_shadow=big; b=o.location.copy()
     def f(t,o=o,p=p,b=b):
         a=ez((t-t0)/.9)*(1-ez((t-t1)/.45)); o.hide_render=a<.004; p.inputs['Alpha'].default_value=a; k=1-ez((t-t0)/1.1); o.location=(b.x,b.y-.10*k-.9*ez((t-t1)/.6),b.z-.07*k)
     ANIM.append(f); return o
@@ -187,14 +187,24 @@ def orn(root,z,i,t0,s=1.):                                                      
 page('p2',1,(1.44,1.17,.90,.67,.02,-.57,-1.14,-1.80,-2.09),.1,.20,caps=(2.0,2.3,2.45,2.4)); orn(RM[1],.45,1,.9)
 page('p3',2,(1.40,1.02,.80,.52,.30,.09,-.46,-.85,-1.07,-1.35,-1.57,-1.78),.1,.17,caps=(2.1,)); orn(RM[2],-.15,2,1.3,.8)
 page('p4',3,(1.42,.86,.62,.30,.06,-.26,-.50,-.71,-1.03,-1.27,-1.48,-1.92,-2.14),.1,.17,caps=(1.95,)); orn(RM[3],1.12,3,.5); orn(RM[3],-1.70,3,2.4,.8)
-page('p5',4,(1.40,.78,.47,.04,-.28,-.63,-.98,-1.34),.1,.24,caps=(2.15,)); orn(RM[4],1.09,4,.5)
+page('p5',4,(1.40,.78,.47,.04,-.28,-.63,-.98,-1.34),.1,.24,caps=(1.84,)); orn(RM[4],1.09,4,.5)
 # ------------------------------------------------ last page: moonlit lotus lake
 def lake():
     r=RM[N-1]; y=0
-    sk=bpy.data.meshes.new('sky'); sk.from_pydata([(-9,14,-9),(9,14,-9),(9,14,9),(-9,14,9)],[],[(0,1,2,3)]); sk.materials.append(mat('sky','#e8788a',1.,em=.55,col2='#101a45',span=(-1.0,2.9))); o=bpy.data.objects.new('sky',sk); COL.objects.link(o); o.parent=r
+    sk=bpy.data.meshes.new('sky'); sk.from_pydata([(-9,14,-9),(9,14,-9),(9,14,9),(-9,14,9)],[],[(0,1,2,3)]); sk.materials.append(mat('sky','#e8788a',1.,em=.55,col2='#101a45',span=(-1.0,3.5))); t=sk.materials[0].node_tree; x=next(n for n in t.nodes if n.type=='MIX'); f=next(n for n in t.nodes if n.type=='MAP_RANGE').outputs[0]
+    for op,v in(('SUBTRACT',None),('POWER',2.4),('SUBTRACT',None)):                  # even dusk fade: the eye sees the mix, not the light
+        n=t.nodes.new('ShaderNodeMath'); n.operation=op; k=0 if v else 1; n.inputs[1-k].default_value=v or 1.; t.links.new(f,n.inputs[k]); f=n.outputs[0]
+    t.links.new(f,x.inputs[0]); o=bpy.data.objects.new('sky',sk); COL.objects.link(o); o.parent=r
     shape('moon',[circ(1.05,n=90)],mat('moon','#ffe9bf',.8,em=1.25),.03,.01,(0,12.5,.55),r); 
     for k in range(3): shape('mh',[circ(1.35+.32*k,n=90)],mat(f'mh{k}',('#8c4a78','#5d3a70','#3a2f64')[k],1.,em=.55),.01,.0,(0,12.9+.2*k,.55),r)
-    for j in range(60): shape('star',[petal(.05*R.uniform(.5,1),.022,a) for a in(0,math.pi/2,math.pi,-math.pi/2)],mat('star','#fff0c8',1.,em=2.5),.004,0,(R.uniform(-3.6,3.6),12.4,R.uniform(1.0,5.8)),r)
+    for j in range(60):                                                              # four-point stars, twinkling, clear of the moon (same count of random draws keeps the petals' paths)
+        q=[R.uniform(.5,1) for _ in range(4)]; x,z=R.uniform(-3.6,3.6),R.uniform(1.0,5.8); d=math.hypot(x,z-.55)
+        if d<2.25 or z<1.7: continue
+        if (abs(x)<2.45 and 3.4<z<4.45) or (abs(x)<3.1 and 2.4<z<3.7):                # no star behind the words: half of those rise into the dome
+            if j%2: continue
+            x,z=x*.42,4.55+(z-2.4)*.42
+        l=.085*q[0]*(1.5 if q[1]>.88 else 1.); o=shape('star',[[((l if k%4==0 else l*.72 if k%2==0 else l*.17)*math.sin(k*math.pi/4),(l if k%4==0 else l*.72 if k%2==0 else l*.17)*math.cos(k*math.pi/4)) for k in range(8)]],mat('star','#fff0c8',1.,em=2.5),.004,0,(x,12.4,z),r)
+        ANIM.append(lambda t,o=o,w=1.1+q[2]*2,f=q[3]*40:setattr(o,'scale',(.78+.22*math.sin(t*w+f),)*3))
     def skyline(z,c,y,seed,h):                                                       # palace domes
         q=random.Random(seed); P=[(-5,-6)]; x=-5.
         while x<5:
@@ -208,7 +218,7 @@ def lake():
     for x,yy in((-.45,1.0),(.62,1.9),(-1.55,2.5),(1.45,3.0),(-.2,3.9),(.55,5.2),(-1.3,6.2)):
         e=empty('diya',(x,yy,wz(yy)+.03),r); shape('dy',[bez((-.13,.05),((-.10,-.05),(.10,-.05),(.13,.05)),((.05,.03),(-.05,.03),(-.13,.05)),n=8)],mat('clay','#c4552f',.7),.10,.01,(0,0,0),e); fl=shape('fm',[petal(.15,.07,0,0,.04)],mat('flame','#ffd27a',.5,em=14.),.02,.004,(0,-.02,0),e); l=bpy.data.lights.new('dl','POINT'); l.energy=5; l.color=(1,.58,.25); l.shadow_soft_size=.05; q=bpy.data.objects.new('dl',l); COL.objects.link(q); q.parent=e; q.location=(0,-.12,.18)
         ANIM.append(lambda t,e=e,fl=fl,x=x,z=wz(yy)+.03:(setattr(e,'location',(x+.10*math.sin(t*.35+x*5),e.location.y,z+.015*math.sin(t*1.3+x*4))),setattr(fl,'scale',(1+.05*math.sin(t*9+x*7),1,1+.12*math.sin(t*7.3+x*11)))))
-lake(); page('p6',5,(1.52,1.14,-.32,-.55,-.76,-.97),.5,.36,caps=(1.9,2.3))
+lake(); page('p6',5,(1.43,1.07,-.32,-.55,-.76,-.97),.5,.36,caps=(1.60,2.10))
 # ------------------------------------------------ falling petals and gold dust
 PT=[shape('pet0',[petal(.085,.06,0,tip=.8)],mat('pp'+c,c,.7),.002,.0,(0,-99,0)) for c in('#e2557a','#f7b52c','#f4a3b8','#f08a1d')]
 for k in range(90):
