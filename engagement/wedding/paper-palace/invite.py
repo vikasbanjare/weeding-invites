@@ -2,7 +2,7 @@
 run: blender -b --factory-startup -P invite.py -- still|anim OUT [seconds or 't1,t2,..'] [scale%] [samples] [start end]"""
 import bpy,sys,os,math,json,random
 from mathutils import Vector,Matrix,Quaternion
-HERE=os.path.dirname(os.path.abspath(__file__)); A=sys.argv[sys.argv.index('--')+1:]; MODE,OUT=A[0],A[1]; FPS=30
+HERE=os.path.dirname(os.path.abspath(__file__)); A=sys.argv[sys.argv.index('--')+1:]; MODE,OUT=A[0],A[1]; FPS=60
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; COL=S.collection; TX=json.load(open(HERE+'/glyphs.json')); R=random.Random(7); GAPY=9.
 # page start times: page i holds from T[i] to T[i+1]-MOVE, then the doors open and the camera flies on
 MOVE=1.7; T=json.load(open(HERE+'/timing.json')) if os.path.exists(HERE+'/timing.json') else [0,7.2,15.6,25.2,35.6,46.0]
@@ -108,13 +108,13 @@ ez=lambda u:(lambda x:x*x*x*(x*(x*6-15)+10))(max(0.,min(1.,u)))
 TM={'gold':('#f0b952','#ffe3a0',.24,1.),'cream':('#fff1d8',None,.55,0.),'rose':('#ff9f8f',None,.55,0.)}
 def text(page,i,z,root,t0,t1,maxw=2.60,x=0.,sc=1.):
     q=TX[page][i]; w=q['x1']-q['x0']; s=min(sc,maxw/w); key=q['color']; h,h2,ro,me=TM[key]; m=bpy.data.materials.new('tx'); m.use_nodes=True; t=m.node_tree; p=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED'); p.inputs['Base Color'].default_value=(*hexc(h),1); p.inputs['Roughness'].default_value=ro; p.inputs['Metallic'].default_value=me; m.surface_render_method='DITHERED'
-    p.inputs['Emission Color'].default_value=(*hexc('#ffc766' if me else h),1); p.inputs['Emission Strength'].default_value=.10 if me else .32
+    p.inputs['Emission Color'].default_value=(*hexc('#ffc766' if me else h),1); p.inputs['Emission Strength'].default_value=.20 if me else .34
     big=q['size']*s>.25; o=shape('txt',q['c'],m,.030 if big else .010,.0055 if big else .0012,(x-(q['x0']+q['x1'])/2*s,-.30,z-(q['y0']+q['y1'])/2*s),root,s,res=2 if big else 0); o.visible_shadow=big; b=o.location.copy()
     def f(t,o=o,p=p,b=b):
         a=ez((t-t0)/.9)*(1-ez((t-t1)/.45)); o.hide_render=a<.004; p.inputs['Alpha'].default_value=a; k=1-ez((t-t0)/1.1); o.location=(b.x,b.y-.10*k-.9*ez((t-t1)/.6),b.z-.07*k)
     ANIM.append(f); return o
 # ------------------------------------------------ rooms
-PAL=[dict(door='#4d0d1c',tone='#7c1c31',lay=('#7d1b30','#b23b3a','#e39a3f','#f7e6cc')),dict(door='#0b352f',tone='#1a5f54',lay=('#135a4d','#2c8a74','#e8b455','#f7e9d2')),dict(door='#331340',tone='#5b2a6c',lay=('#5c2468','#a8457a','#f09a6e','#fae5d3')),dict(door='#10234c',tone='#234580',lay=('#1c437c','#3a86a8','#f0bb48','#fbeed8')),dict(door='#5a1f0c',tone='#8a3a17',lay=('#86321a','#d8622c','#f2b544','#fbe9cf')),dict(door='#0c1a3a',tone='#14264d',lay=('#2a1f55','#7a3568','#e8788a','#fbe2d2'))]
+PAL=[dict(door='#4d0d1c',tone='#7c1c31',lay=('#7d1b30','#b23b3a','#e39a3f','#f7e6cc')),dict(door='#0b352f',tone='#1a5f54',lay=('#135a4d','#2c8a74','#e8b455','#f7e9d2')),dict(door='#331340',tone='#5b2a6c',lay=('#5c2468','#a8457a','#f09a6e','#fae5d3')),dict(door='#10234c',tone='#234580',lay=('#1c437c','#3a86a8','#f0bb48','#fbeed8')),dict(door='#4a150b',tone='#74290f',lay=('#86321a','#d8622c','#f2b544','#fbe9cf')),dict(door='#0c1a3a',tone='#14264d',lay=('#2a1f55','#7a3568','#e8788a','#fbe2d2'))]
 N=6; DOORS=[]
 def room(i):
     P=PAL[i]; y0=i*GAPY; rt=empty(f'room{i}',(0,y0,0)); L=P['lay']
@@ -143,9 +143,9 @@ def room(i):
     for x,s in((-1.9,.5),(-1.25,.42),(-.68,.36),(0,.40),(.68,.36),(1.25,.42),(1.9,.5)): shape('pad',[[(s*math.cos(a)*1.15,s*.62*math.sin(a)) for a in[2*math.pi*(j+.5)/30 for j in range(29)]]],lm if x*10%2 else lm2,.012,.003,(x,-.66,-3.74),rt)
     if i in(0,2): peacock(rt,(-1.42,-.74,-2.72),.74,1); peacock(rt,(1.42,-.74,-2.72),.74,-1)
     if i==4:                                                                        # the wedding elephants wait on both sides
-        EL=json.load(open(HERE+'/elephant.json'))
+        EL=json.load(open(HERE+'/elephant.json')); ar=lambda c:abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(c,c[1:]+c[:1]))); big=max(EL,key=ar)
         for sg in(1,-1):
-            e=empty('ele',(sg*1.20,-.74,-3.42),rt); e.scale=(-sg,1,1); shape('el0',EL,mat('elb','#5b1b3a',.6),.030,.004,(0,0,0),e,1.45); shape('el1',[EL[0]],mat('elg','#f0bb48',.35,.8),.012,.002,(0,.030,0),e,1.45); ANIM.append(lambda t,e=e,sg=sg:setattr(e,'rotation_euler',(0,.012*math.sin(t*1.5+sg),0)))
+            e=empty('ele',(sg*1.13,-.74,-3.10),rt); e.scale=(-sg,1,1); shape('el0',EL,mat('elb','#0f5a5c',.55),.030,.003,(0,0,0),e,1.42); shape('el1',[big],mat('elg','#ffc65a',.45,.35,em=.18),.012,.001,(0,.026,0),e,1.42); ANIM.append(lambda t,e=e,sg=sg:setattr(e,'rotation_euler',(0,.012*math.sin(t*1.5+sg),0)))
     if i in(1,3):
         for sg in(1,-1): spray(rt,(sg*1.62,-.70,-3.2),1.15,sg*-.10,mat('lgreen','#2f6b4f'),8,-sg); spray(rt,(sg*1.40,-.72,-3.3),.80,sg*-.42,GOLD2,6,-sg)
     if i<N-1:                                                                         # painted double doors
@@ -179,12 +179,12 @@ def satnam(root,z,t0,t1):                                                       
     ANIM.append(f)
 end=lambda i:T[i+1]-MOVE-.35 if i<N-1 else 99.
 halo(RM[0],.55,1.10); satnam(RM[0],.55,.3,end(0))
-text('p1',0,-1.30,RM[0],.7,end(0)); text('p1',1,-1.78,RM[0],1.4,end(0),2.56); text('p1',2,-2.08,RM[0],1.7,end(0),2.56)
+text('p1',0,-1.20,RM[0],.6,end(0)); text('p1',1,-1.64,RM[0],1.2,end(0),2.36); text('p1',2,-1.92,RM[0],1.45,end(0),2.36)
 def page(p,i,zs,t0,step,caps=()): [text(p,j,z,RM[i],T[i]+t0+step*j,end(i),caps[j] if j<len(caps) else 2.52) for j,z in enumerate(zs)]
 def orn(root,z,i,t0,s=1.):                                                           # small lotus divider
     e=empty('orn',(0,-.28,z),root); [stroke('ol',bez((sg*.12,0),((sg*.30,.05),(sg*.42,-.05),(sg*.62,.0)),n=20),.006,GOLD,(0,0,0),e) for sg in(1,-1)]; [shape('op',[petal(.085,.045,math.radians(a),0,-.02)],GOLD,.01,.002,(0,-.002*k,0),e) for k,a in enumerate((-70,70,-35,35,0))]; [shape('od',[circ(.014,sg*.655,0,12)],GOLD,.01,.002,(0,0,0),e) for sg in(1,-1)]; ch=list(e.children)
     ANIM.append(lambda t:(setattr(e,'scale',(max(.001,s*ez((t-T[i]-t0)/.9)*(1-ez((t-end(i))/.4))),)*3),[setattr(c,'hide_render',t<T[i]+t0 or t>end(i)+.38) for c in ch]))
-page('p2',1,(1.36,1.12,.88,.14,-.46,-1.06,-1.76,-2.04),.1,.26,caps=(2.0,)); orn(RM[1],.64,1,1.1)
+page('p2',1,(1.44,1.17,.90,.67,.02,-.57,-1.14,-1.80,-2.09),.1,.20,caps=(2.0,2.3,2.45,2.4)); orn(RM[1],.45,1,.9)
 page('p3',2,(1.40,1.02,.80,.52,.30,.09,-.46,-.85,-1.07,-1.35,-1.57,-1.78),.1,.17,caps=(2.1,)); orn(RM[2],-.15,2,1.3,.8)
 page('p4',3,(1.42,.86,.62,.30,.06,-.26,-.50,-.71,-1.03,-1.27,-1.48,-1.92,-2.14),.1,.17,caps=(1.95,)); orn(RM[3],1.12,3,.5); orn(RM[3],-1.70,3,2.4,.8)
 page('p5',4,(1.40,.78,.47,.04,-.28,-.63,-.98,-1.34),.1,.24,caps=(2.15,)); orn(RM[4],1.09,4,.5)
@@ -208,7 +208,7 @@ def lake():
     for x,yy in((-.45,1.0),(.62,1.9),(-1.55,2.5),(1.45,3.0),(-.2,3.9),(.55,5.2),(-1.3,6.2)):
         e=empty('diya',(x,yy,wz(yy)+.03),r); shape('dy',[bez((-.13,.05),((-.10,-.05),(.10,-.05),(.13,.05)),((.05,.03),(-.05,.03),(-.13,.05)),n=8)],mat('clay','#c4552f',.7),.10,.01,(0,0,0),e); fl=shape('fm',[petal(.15,.07,0,0,.04)],mat('flame','#ffd27a',.5,em=14.),.02,.004,(0,-.02,0),e); l=bpy.data.lights.new('dl','POINT'); l.energy=5; l.color=(1,.58,.25); l.shadow_soft_size=.05; q=bpy.data.objects.new('dl',l); COL.objects.link(q); q.parent=e; q.location=(0,-.12,.18)
         ANIM.append(lambda t,e=e,fl=fl,x=x,z=wz(yy)+.03:(setattr(e,'location',(x+.10*math.sin(t*.35+x*5),e.location.y,z+.015*math.sin(t*1.3+x*4))),setattr(fl,'scale',(1+.05*math.sin(t*9+x*7),1,1+.12*math.sin(t*7.3+x*11)))))
-lake(); page('p6',5,(1.52,1.14,-.42,-.68,-.90,-1.12),.5,.36,caps=(1.9,2.3))
+lake(); page('p6',5,(1.52,1.14,-.32,-.55,-.76,-.97),.5,.36,caps=(1.9,2.3))
 # ------------------------------------------------ falling petals and gold dust
 PT=[shape('pet0',[petal(.085,.06,0,tip=.8)],mat('pp'+c,c,.7),.002,.0,(0,-99,0)) for c in('#e2557a','#f7b52c','#f4a3b8','#f08a1d')]
 for k in range(90):
