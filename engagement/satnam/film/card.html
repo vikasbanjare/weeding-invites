@@ -7,12 +7,12 @@ body.colour{--bg:#4a0f1f;--ink:#f3e6cf;--foil:#d2a552;--arch:#5f1629;--arch2:#6d
 <div class="t foil" style="top:326px;font:78px A">॥ जय सतनाम ॥</div>
 <div id=en><div class="t ink" style="top:470px;font:50px/1.3 G">With the blessings of<br>Guru Ghasidas Baba Ji</div>
 <div class="t foil" style="top:622px;font:224px/1 P">Avinash</div><div class="t foil" style="top:836px;font:64px/1 B">weds</div><div class="t foil" style="top:890px;font:224px/1 P">Divya</div>
-<div class="t ink" style="top:1216px;font:84px/1 B">31 January 2027</div><div class="t ink" style="top:1316px;font:50px/1.3 G">Baraat and wedding, 5 pm onwards</div>
-<div class="t ink" style="top:1384px;font:62px/1.2 B">Aas Mangalam, Korba</div></div>
+<div class="t ink" style="top:1172px;font:84px/1 B">31 January 2027</div><div class="t ink" style="top:1264px;font:52px/1.25 G">Baraat departs 5 pm onwards</div>
+<div class="t ink" style="top:1338px;font:62px/1.08 B">from Malik Mangalam<br>towards Aas Mangalam</div></div>
 <div id=hi hidden><div class="t ink" style="top:474px;font:50px/1.4 T,TL">गुरु घांसीदास बाबा जी के<br>आशीर्वाद से</div>
 <div class="t foil" style="top:612px;font:172px/1.5 A">अविनाश</div><div class="t foil" style="top:858px;font:54px/1.3 A">संग</div><div class="t foil" style="top:908px;font:172px/1.5 A">दिव्या</div>
-<div class="t ink" style="top:1206px;font:80px/1.2 T,TL">31 जनवरी 2027</div><div class="t ink" style="top:1314px;font:50px/1.4 T,TL">बारात एवं विवाह, सायं 5 बजे से</div>
-<div class="t ink" style="top:1382px;font:56px/1.35 T,TL">आस मंगलम, कोरबा</div></div>
+<div class="t ink" style="top:1166px;font:78px/1.2 T,TL">31 जनवरी 2027</div><div class="t ink" style="top:1264px;font:50px/1.35 T,TL">बारात प्रस्थान, सायं 5 बजे से</div>
+<div class="t ink" style="top:1336px;font:54px/1.28 T,TL">मलिक मंगलम से<br>आस मंगलम की ओर</div></div>
 <script>
 if(/hi/.test(location.hash)){en.hidden=true;hi.hidden=false}
 const NS=(x,y,r)=>`${x},${y}`;let h='';const F='var(--foil)';
@@ -28,5 +28,4 @@ for(const q of[-1,1]){h+=lotus(700+q*478,232,1.05)+lotus(700+q*318,152,.5)+lotus
 const y0=1846,dome=(x,y,s)=>`<path d="M${x-40*s} ${y}c${-10*s} ${-34*s} ${14*s} ${-58*s} ${40*s} ${-74*s}c${26*s} ${16*s} ${50*s} ${40*s} ${40*s} ${74*s}z" fill="${F}"/><path d="M${x} ${y-70*s}v${-34*s}" stroke="${F}" stroke-width="${5*s}"/><circle cx="${x}" cy="${y-84*s}" r="${6*s}" fill="${F}"/>`,rect=(x,y,w,h_,f=F)=>`<rect x="${x}" y="${y}" width="${w}" height="${h_}" fill="${f}"/>`,win=(x,y,w,H)=>`<path d="M${x-w/2} ${y}V${y-H*.6}Q${x-w/2} ${y-H*.85} ${x} ${y-H}Q${x+w/2} ${y-H*.85} ${x+w/2} ${y-H*.6}V${y}Z" fill="var(--arch)"/>`;
 for(const q of[-1,1]){const X=x=>700+q*x;const R=(x,y,w,H)=>rect(q>0?X(x):X(x)-w,y,w,H);h+=R(130,y0-120,440,120);h+=R(250,y0-178,120,60);for(let i=0;i<8;i++)h+=win(X(160+i*54),y0,34,84);for(let i=0;i<3;i++)h+=win(X(276+i*34),y0-126,20,40);h+=dome(X(310),y0-180,.95);h+=R(500,y0-150,70,32)+dome(X(535),y0-150,.7)+R(134,y0-150,60,32)+dome(X(164),y0-150,.6);h+=`<path d="M${X(130)} ${y0-128}H${X(574)}" stroke="var(--arch)" stroke-width="3"/>`}
 h+=`<path d="M582 ${y0}C660 ${y0-70} 676 ${y0-150} 668 ${y0-224}L650 ${y0-262}L676 ${y0-244}H724L750 ${y0-262}L732 ${y0-224}C724 ${y0-150} 740 ${y0-70} 818 ${y0}Z" fill="${F}"/>`;for(const [y,w] of [[36,150],[74,98],[118,72],[196,62]])h+=rect(700-w/2,y0-y,w,7,'var(--arch)');h+=rect(693,y0-215,14,205,'var(--arch)')+rect(698,y0-296,4,90)+`<path d="M702 ${y0-296}q22 -10 44 2q-10 14 0 28q-22 -10 -44 2z" fill="${F}"/>`+rect(100,y0,1200,7)+rect(100,y0+16,1200,2.5);
-for(const y of[1484])h+=`<path d="M560 ${y}H670M730 ${y}H840" stroke="${F}" stroke-width="3"/>`+lotus(700,y,.24);
 s.innerHTML=h</script>
