@@ -88,7 +88,7 @@ FILMS.moon={dur:29.4,fps:60,async init(st){this.c=main(st);const [g,mo,ra,f]=awa
   const R=rnd(12);for(let i=0;i<(WIDE?34:24);i++){const x=R()*W,y=H*(.45+R()*.5),p=R()*6,v=R()+.5;glow(c,x+Math.sin(t*.5*v+p)*70,y+Math.cos(t*.4*v+p*2)*60,17,'rgba(255,214,110,1)',ss(5,8,t)*Math.max(0,Math.sin(t*1.3*v+p))**2)}
   mist(c,t+5,{y:H*.98,h:H*.22,al:.2*K,v:20});petals(c,t,{n:7,s:[34,60],k:[15],v:70,seed:6,al:.85*ss(6,9,t)});near(c,t,{n:4,s:WIDE?420:380,v:60,seed:31,k:[5,4],al:.6*ss(5,9,t)});bokeh(c,t,{n:18,s:[14,90],al:.26,seed:15});dream(c,{g:.36,v:.45});place(W/2,WIDE?540:0,WIDE?772:0,WIDE?.92:1);
   const L=(s,o)=>line(c,t,s,o),iv='#fbefd2',go='#eccb86',sh='rgba(3,16,28,.9)',I=s=>`italic ${s}px "Cormorant Infant"`,N=s=>`500 ${s}px "Cormorant Infant"`;
-  L(OM,{a:[2.4,7.3],y:WIDE?940:880,f:'84px Amita',c:go,sh});
+  L(OM,{a:WIDE?[2.4,7.3]:[1,5.3],y:WIDE?940:246,f:'88px Amita',c:go,sh});
   L('Avinash',{a:[7.8,14.8],y:772,f:I(178),c:iv,sh,pen:1,in:1.7});L('weds',{a:[8.9,14.8],y:840,f:N(58),c:'#ffe3a3',sh});L('Divya',{a:[9.2,14.8],y:968,f:I(178),c:iv,sh,pen:1,in:1.5});
   L('One moon, two families,',{a:[15.2,20],y:780,f:I(86),c:iv,sh});L('one beautiful beginning',{a:[15.7,20],y:876,f:I(86),c:iv,sh});
   L('Sunday 31 January 2027',{a:[20.4],y:740,f:I(96),c:iv,sh});L('Baraat departs 5 pm onwards',{a:[20.8],y:818,f:N(60),c:go,sh});L('from Malik Mangalam',{a:[21.2],y:902,f:N(68),c:iv,sh});L('towards Aas Mangalam',{a:[21.5],y:974,f:N(68),c:iv,sh});L('Dadar Khurd, Korba',{a:[21.8],y:1034,f:N(54),c:iv,sh});
