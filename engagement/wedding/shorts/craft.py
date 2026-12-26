@@ -53,7 +53,7 @@ if WHAT=='paper':
     # every sheet of paper: white with its cut-outs transparent, at 1.5x so the camera can come close
     def sheet(n,m): cv2.imwrite(O+f'pa_{n}.webp',np.dstack([np.full(m.shape+(3,),255,np.uint8),(np.clip(m,0,1)*255).astype(np.uint8)]),[cv2.IMWRITE_WEBP_QUALITY,90]); print(n,m.shape)
     H,W=2880,1620; full=lambda m:cv2.resize(m,(W,H),interpolation=cv2.INTER_CUBIC)
-    a=ink('pc_arch',W/520.,(74,66,592,1096)); h,w=a.shape; M=np.ones((H,W),np.float32); a=cv2.resize(a,(W-60,int(h*(W-60)/w))); y=120; hh=min(a.shape[0],H-y); M[y:y+hh,30:W-30]=a[:hh]; M[y+hh:,60:W-60]=0; M[:,:44]=1; M[:,W-44:]=1; sheet('arch',M)
+    a=ink('pc_arch',W/520.,(74,66,592,1096)); h,w=a.shape; M=np.ones((H,W),np.float32); a=cv2.resize(a,(W-60,int(h*(W-60)/w))); y=120; hh=min(a.shape[0],H-y); M[y:y+hh,30:W-30]=a[:hh]; M[y+hh:,60:W-60]=0; M[:,:44]=1; M[:,W-44:]=1; M[1690:,:144]=1; M[1690:,W-144:]=1; M[1690:,144:W-144]=0; sheet('arch',M)
     t=full(ink('pc_trees',2.25,(8,0,712,1272))); sheet('trees',t); l=full(ink('pc_leaves',2.25,(6,16,714,1262))); sheet('leaves',l); f=ink('dh_frame',2.25); xs=np.where((f>.5).sum(0)>400)[0]; ys=np.where((f>.5).sum(1)>400)[0]; f=full(f[ys[0]+1:ys[-1],xs[0]+1:xs[-1]]); f[:int(H*.30),int(W*.42):int(W*.58)]=0; put(f,ink('dh_sun',1.75,(405,395,612,612)),W/2,215); f[:26]=1; sheet('vines',f)
     p=ink('pc_palace',2.6,(0,560,309,1010)); p=np.hstack([p,p[:,::-1]]); M=np.zeros((H,W),np.float32); p=cv2.resize(p,(W,int(p.shape[0]*W/p.shape[1]))); y=int(H*.62)-0; hh=min(p.shape[0],H-y); M[y:y+hh]=p[:hh]; M[y+hh-6:]=1; sheet('palace',M)
     z=ink('dh_frieze',1.9); r=z.max(1)>.5; ys=np.where(r)[0]; z=z[ys[0]-4:ys[-1]+5]; sheet('walk',z)
